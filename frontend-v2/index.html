@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast Champions</title>
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Este pequeño script va en el <head> para aplicar el tema guardado
+         ANTES de que se pinte la página (así no hay "parpadeo" de colores). -->
+    <script>
+        (function () {
+            const guardado = localStorage.getItem("tema");
+            const prefiereOscuro = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = guardado || (prefiereOscuro ? "dark" : "light");
+        })();
+    </script>
+</head>
+<body>
+<div class="app">
+
+    <!-- ============ MENÚ LATERAL ============ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <img src="img/logo.png" alt="Fast Champions">
+        </div>
+
+        <nav class="menu">
+            <p class="menu-titulo">Principal</p>
+            <a href="#inicio" class="menu-item" data-seccion="inicio"><span class="ico">⌂</span> Inicio</a>
+
+            <p class="menu-titulo">Equipo</p>
+            <a href="#equipo" class="menu-item" data-seccion="equipo"><span class="ico">▦</span> Crear equipo</a>
+
+            <p class="menu-titulo">Combate</p>
+            <a href="#calculadora" class="menu-item" data-seccion="calculadora"><span class="ico">∑</span> Calculadora de daño</a>
+
+            <p class="menu-titulo">Análisis</p>
+            <a href="#estadisticas" class="menu-item" data-seccion="estadisticas"><span class="ico">▤</span> Estadísticas</a>
+            <a href="#torneos" class="menu-item" data-seccion="torneos"><span class="ico">♛</span> Torneos</a>
+        </nav>
+
+        <div class="sidebar-pie">
+            <button class="boton-tema" id="botonTema" type="button" aria-label="Cambiar modo claro u oscuro">
+                <span class="tema-icono" id="temaIcono">☾</span>
+                <span id="temaTexto">Modo oscuro</span>
+            </button>
+            <div class="usuario">
+                <span class="avatar">E</span>
+                <span>Entrenador</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Fondo oscuro que aparece detrás del menú en el móvil -->
+    <div class="capa-movil" id="capaMovil"></div>
+
+    <!-- ============ CONTENIDO ============ -->
+    <div class="principal">
+
+        <header class="barra-superior">
+            <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú">☰</button>
+            <h1 class="titulo-pagina" id="tituloPagina">Inicio</h1>
+            <div class="acciones">
+                <a href="#calculadora" class="chip">∑ Calculadora</a>
+                <a href="#equipo" class="chip chip-activo">▦ Mi equipo</a>
+            </div>
+        </header>
+
+        <main class="contenido">
+
+            <!-- ===== INICIO ===== -->
+            <section class="seccion" id="seccion-inicio">
+                <div class="bienvenida">
+                    <div>
+                        <h2>Bienvenido a Fast Champions</h2>
+                        <p>Prepara tu equipo, calcula tus ataques y organiza torneos. Todo en un mismo lugar.</p>
+                        <a href="#equipo" class="boton">Empezar mi equipo</a>
+                    </div>
+                </div>
+
+                <div class="rejilla-funciones">
+                    <a href="#equipo" class="tarjeta-funcion">
+                        <span class="funcion-icono azul">▦</span>
+                        <h3>Crear equipo</h3>
+                        <p>Elige tus 6 Pokémon con las opciones más usadas por los mejores jugadores.</p>
+                    </a>
+                    <a href="#calculadora" class="tarjeta-funcion">
+                        <span class="funcion-icono amarillo">∑</span>
+                        <h3>Calculadora de daño</h3>
+                        <p>Descubre cuánto daño hará un ataque antes de usarlo.</p>
+                    </a>
+                    <a href="#estadisticas" class="tarjeta-funcion">
+                        <span class="funcion-icono azul">▤</span>
+                        <h3>Estadísticas</h3>
+                        <p>Consulta los equipos más usados y cuántas veces ganan.</p>
+                    </a>
+                    <a href="#torneos" class="tarjeta-funcion">
+                        <span class="funcion-icono amarillo">♛</span>
+                        <h3>Torneos</h3>
+                        <p>Crea competiciones con tus amigos y tus propias reglas.</p>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ===== CREAR EQUIPO =====
+                 Esta sección ocupa toda la pantalla (sin menú lateral ni barra superior).
+                 Izquierda: tu equipo (6 filas). Derecha: elegir Pokémon. -->
+            <section class="seccion" id="seccion-equipo">
+
+                <!-- Tira con los 6 Pokémon: solo se ve en el móvil, fija arriba -->
+                <div class="tira-equipo" id="tiraEquipo"></div>
+
+                <div class="editor-equipo">
+
+                    <!-- ===== IZQUIERDA: MI EQUIPO ===== -->
+                    <div class="columna-equipo">
+                        <!-- Las 6 filas se crean desde script.js -->
+                        <div id="filasEquipo"></div>
+                    </div>
+
+                    <!-- ===== DERECHA: ELEGIR POKÉMON ===== -->
+                    <div class="columna-elegir" id="columnaElegir">
+                        <div class="cabecera-elegir">
+                            <h2>Elige tus Pokémon</h2>
+                            <button class="boton-hamburguesa" id="botonMenuEquipo" type="button" aria-label="Abrir menú">☰</button>
+                        </div>
+
+                        <p class="mensaje-equipo" id="mensajeEquipo"></p>
+
+                        <!-- Debilidades: se rellena desde script.js.
+                             <details> es una caja desplegable de HTML: al pulsar
+                             en <summary> se abre o se cierra sola, sin JavaScript. -->
+                        <details class="desplegable">
+                            <summary><h3>Debilidades del equipo</h3><span class="resumen-aviso" id="resumenDebilidad"></span></summary>
+                            <p class="texto-suave">Cuántos de tus Pokémon reciben mucho daño (débil) o poco daño (resiste) de cada tipo de ataque.</p>
+                            <p class="aviso-debilidad" id="avisoDebilidad"></p>
+                            <div class="tabla-tipos" id="tablaDebilidades"></div>
+                            <div class="leyenda"><span class="rojo">▼ Débiles</span><span class="verde">▲ Resisten</span><span>Borde rojo = punto flaco</span></div>
+                        </details>
+
+                        <details class="desplegable">
+                            <summary><h3>Equipos sugeridos</h3></summary>
+                            <p class="texto-suave">Equipos muy jugados que encajan con los Pokémon que has elegido.</p>
+                            <div id="listaSugerencias"></div>
+                        </details>
+
+                        <h3 class="titulo-bloque">Recomendado</h3>
+                        <p class="texto-suave">Según tus Pokémon y los más jugados.</p>
+                        <div class="rejilla-elegir" id="rejillaRecomendado"></div>
+
+                        <div class="titulo-con-buscador">
+                            <h3 class="titulo-bloque">Todo</h3>
+                            <input class="buscador" id="buscador" type="search" placeholder="Buscar Pokémon…">
+                        </div>
+                        <div class="rejilla-elegir" id="rejillaTodo"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SECCIONES PENDIENTES ===== -->
+            <section class="seccion" id="seccion-calculadora">
+                <div class="panel vacio">
+                    <span class="funcion-icono amarillo">∑</span>
+                    <h2>Calculadora de daño</h2>
+                    <p>Esta sección estará disponible próximamente.</p>
+                </div>
+            </section>
+
+            <section class="seccion" id="seccion-estadisticas">
+                <div class="panel vacio">
+                    <span class="funcion-icono azul">▤</span>
+                    <h2>Estadísticas</h2>
+                    <p>Esta sección estará disponible próximamente.</p>
+                </div>
+            </section>
+
+            <section class="seccion" id="seccion-torneos">
+                <div class="panel vacio">
+                    <span class="funcion-icono amarillo">♛</span>
+                    <h2>Torneos</h2>
+                    <p>Esta sección estará disponible próximamente.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
