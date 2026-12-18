@@ -385,7 +385,9 @@ button {
     padding: 18px 22px;
 }
 
-/* ---------- Fila de un Pokémon ---------- */
+/* ---------- Ficha de un Pokémon ----------
+   Cabecera (nombre, tipos, nivel) y debajo 4 zonas:
+   imagen | habilidad-objeto-naturaleza | estadísticas | movimientos */
 #filasEquipo {
     display: flex;
     flex-direction: column;
@@ -393,32 +395,77 @@ button {
 }
 
 .fila-pokemon {
-    position: relative;
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1fr) 200px;
-    grid-template-areas: "imagen info ataques stats";
-    gap: 14px;
+    grid-template-columns: 104px minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "cabecera cabecera cabecera cabecera"
+        "imagen   info     stats    ataques";
+    column-gap: 10px;
+    row-gap: 8px;
     background: var(--superficie);
     border: 2px solid var(--borde);
     border-radius: var(--radio);
-    padding: 12px;
+    padding: 0 10px 10px;
     box-shadow: var(--sombra);
+    overflow: hidden;
 }
 
 .fila-pokemon.seleccionada { border-color: var(--amarillo); }
 
-.fila-pokemon.vacia {
-    grid-template-columns: 112px 1fr;
-    grid-template-areas: "imagen texto";
+/* --- Cabecera --- */
+.ficha-cabecera {
+    grid-area: cabecera;
+    display: flex;
     align-items: center;
-    border-style: dashed;
-    box-shadow: none;
-    background: transparent;
+    gap: 8px;
+    margin: 0 -10px;               /* ocupa todo el ancho de la ficha */
+    padding-right: 8px;
+    background: var(--superficie-2);
+    border-bottom: 1px solid var(--borde);
 }
 
-.fila-vacia-texto { color: var(--texto-suave); font-size: 14px; }
+/* Franja azul con el nombre. El borde derecho inclinado se hace con clip-path */
+.ficha-nombre {
+    background: linear-gradient(90deg, var(--azul-oscuro), var(--azul));
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 5px 34px 5px 12px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+    white-space: nowrap;
+}
 
-/* Imagen (de momento la inicial sobre el color del tipo) + nombre */
+.ficha-tipos { display: flex; gap: 6px; flex: 1; }
+
+/* Etiqueta de tipo: rectángulo con el color del tipo, sin icono */
+.etiqueta-tipo {
+    background: var(--color-tipo);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.ficha-nivel { font-weight: 800; font-size: 14px; }
+
+.boton-quitar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--borde);
+    background: var(--superficie);
+    color: var(--texto-suave);
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.boton-quitar:hover { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+
+/* --- Imagen --- */
 .fila-imagen {
     grid-area: imagen;
     border: none;
@@ -428,15 +475,18 @@ button {
     flex-direction: column;
     gap: 6px;
     padding: 0;
+    min-height: 0;
 }
 
 .imagen-letra {
-    aspect-ratio: 1;
+    flex: 1;
     width: 100%;
+    min-height: 90px;
     border-radius: 12px;
+    border: 2px solid var(--borde);
     display: grid;
     place-items: center;
-    font-size: 44px;
+    font-size: 40px;
     font-weight: 800;
     color: #fff;
     background: linear-gradient(135deg, var(--color-tipo), color-mix(in srgb, var(--color-tipo) 55%, white));
@@ -445,44 +495,231 @@ button {
 
 .fila-imagen:hover .imagen-letra { transform: scale(1.03); }
 
-.vacia .imagen-letra {
-    background: var(--superficie-2);
-    color: var(--texto-suave);
-    border: 2px dashed var(--borde);
-}
-
-.fila-nombre {
-    font-weight: 700;
-    font-size: 14px;
-    text-align: center;
-    border-bottom: 1px solid var(--borde);
-    padding-bottom: 4px;
-}
-
-.boton-quitar {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 1px solid var(--borde);
-    background: var(--superficie);
-    color: var(--texto-suave);
-    line-height: 1;
-}
-
-.boton-quitar:hover { background: var(--rojo); color: #fff; border-color: var(--rojo); }
-
-/* Columna de tipos, habilidad y objeto */
+/* --- Habilidad, objeto y naturaleza --- */
 .fila-info {
     grid-area: info;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 3px;
+    min-width: 0;
 }
 
-/* Barra de tipos: una mitad por tipo */
+/* Franja de color con el nombre del campo (amarilla o azul) */
+.ficha-etiqueta {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 8px;
+    border-radius: 3px;
+}
+
+.ficha-etiqueta.amarilla { background: var(--amarillo); color: #12141A; }
+.ficha-etiqueta.azul { background: var(--azul); color: #fff; }
+
+.campo {
+    width: 100%;
+    padding: 4px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--borde);
+    background: var(--superficie-2);
+    color: var(--texto);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campo:focus { outline: 2px solid var(--azul); border-color: transparent; }
+
+.objeto {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.objeto-icono {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--amarillo);
+    color: #12141A;
+    font-weight: 800;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+}
+
+/* Caja de la naturaleza con su efecto (+Vel | -Ata) */
+.naturaleza {
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    padding: 3px 6px;
+    text-align: center;
+    margin-top: 2px;
+}
+
+.naturaleza .campo {
+    border: none;
+    background: transparent;
+    text-align: center;
+    padding: 1px;
+}
+
+.naturaleza-efecto { font-size: 11px; font-weight: 700; color: var(--texto-suave); }
+.azul-texto { color: var(--azul); }
+
+/* --- Estadísticas --- */
+.fila-stats {
+    grid-area: stats;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+}
+
+.stat-fila {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 38px 40px 1fr 44px;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 8px;
+    border-bottom: 1px solid var(--borde);
+    min-height: 0;
+}
+
+.stat-nombre { color: var(--azul); font-weight: 800; }
+.stat-valor { text-align: right; font-weight: 700; }
+.stat-valor.sube { color: var(--rojo); }
+.stat-valor.baja { color: var(--azul); }
+
+/* Barra de EVs dividida en 8 casillas (cada casilla = 4 puntos) */
+.stat-barra {
+    height: 70%;
+    min-height: 8px;
+    max-height: 18px;
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-barra div {
+    height: 100%;
+    background: var(--amarillo);
+}
+
+/* Las líneas de separación de las casillas se dibujan encima */
+.stat-barra::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), var(--borde) calc(12.5% - 1px) 12.5%);
+}
+
+.stat-ev {
+    width: 100%;
+    padding: 1px 4px;
+    border-radius: 5px;
+    border: 1px solid var(--borde);
+    background: var(--superficie);
+    color: var(--azul);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+}
+
+.stats-total {
+    text-align: right;
+    font-size: 11px;
+    color: var(--texto-suave);
+    padding: 2px 8px;
+}
+
+/* --- Movimientos --- */
+.fila-ataques {
+    grid-area: ataques;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.campo-ataque {
+    flex: 1;
+    width: 100%;
+    min-height: 26px;
+    padding: 2px 12px;
+    border-radius: 9px;
+    border: 2px solid var(--azul);
+    background: linear-gradient(90deg, var(--azul-suave), var(--superficie));
+    color: var(--texto);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.campo-ataque:focus { outline: 2px solid var(--amarillo); }
+
+/* --- Hueco vacío --- */
+.fila-pokemon.vacia {
+    grid-template-columns: 104px 1fr;
+    grid-template-rows: 1fr;
+    grid-template-areas: "imagen texto";
+    align-items: center;
+    padding: 10px;
+    border-style: dashed;
+    box-shadow: none;
+    background: transparent;
+}
+
+.fila-vacia-texto { color: var(--texto-suave); font-size: 14px; }
+
+.vacia .imagen-letra {
+    background: var(--superficie-2);
+    color: var(--texto-suave);
+    border: 2px dashed var(--borde);
+    min-height: 70px;
+}
+
+.fila-nombre { font-weight: 700; font-size: 13px; text-align: center; }
+
+/* Fichas medianas: los movimientos pasan abajo, en 2 columnas */
+@container (max-width: 820px) {
+    .fila-pokemon {
+        grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1.3fr);
+        grid-template-areas:
+            "cabecera cabecera cabecera"
+            "imagen   info     stats"
+            "ataques  ataques  ataques";
+    }
+
+    .fila-ataques {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Muy estrechas (móvil): todo en una columna */
+@container (max-width: 480px) {
+    .fila-pokemon {
+        grid-template-columns: 86px minmax(0, 1fr);
+        grid-template-areas:
+            "cabecera cabecera"
+            "imagen   info"
+            "stats    stats"
+            "ataques  ataques";
+    }
+
+    .fila-pokemon.vacia { grid-template-columns: 86px 1fr; }
+    .ficha-nombre { font-size: 14px; padding-right: 26px; }
+    .etiqueta-tipo { padding: 2px 6px; font-size: 10px; }
+    .stat-fila { padding: 3px 8px; }
+}
+
+/* Barra de tipos de las tarjetas de la derecha: una mitad por tipo */
 .barra-tipos {
     display: flex;
     border-radius: 6px;
@@ -496,143 +733,7 @@ button {
     font-size: 11px;
     font-weight: 700;
     text-align: center;
-    padding: 3px 4px;
-}
-
-.etiqueta {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--texto-suave);
-}
-
-/* Campos de texto y desplegables de las filas */
-.campo {
-    width: 100%;
-    padding: 6px 8px;
-    border-radius: 7px;
-    border: 1px solid var(--borde);
-    background: var(--superficie-2);
-    color: var(--texto);
-    font: inherit;
-    font-size: 13px;
-}
-
-.campo:focus { outline: 2px solid var(--azul); border-color: transparent; }
-
-.objeto {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.objeto-icono {
-    flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: var(--amarillo);
-    color: #12141A;
-    font-weight: 800;
-    display: grid;
-    place-items: center;
-}
-
-/* Columna de movimientos */
-.fila-ataques {
-    grid-area: ataques;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-/* Columna de estadísticas */
-.fila-stats {
-    grid-area: stats;
-    background: var(--superficie-2);
-    border-radius: 10px;
-    padding: 8px 10px;
-    font-size: 12px;
-}
-
-.stats-cabecera {
-    display: flex;
-    justify-content: space-between;
-    font-weight: 700;
-    color: var(--texto-suave);
-    margin-bottom: 4px;
-}
-
-.stat-fila {
-    display: grid;
-    grid-template-columns: 30px 26px 1fr 46px;
-    align-items: center;
-    gap: 6px;
-    margin-top: 3px;
-}
-
-.stat-nombre { color: var(--texto-suave); font-weight: 600; }
-.stat-base { text-align: right; font-weight: 600; }
-
-.stat-barra {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--borde);
-    overflow: hidden;
-}
-
-.stat-barra div {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--azul), var(--amarillo));
-}
-
-.stat-ev {
-    width: 100%;
     padding: 2px 4px;
-    border-radius: 5px;
-    border: 1px solid var(--borde);
-    background: var(--superficie);
-    color: var(--texto);
-    font: inherit;
-    font-size: 12px;
-    text-align: right;
-}
-
-.stats-total { color: var(--texto-suave); }
-
-/* Filas más estrechas (la columna mide menos de 760px):
-   los movimientos pasan debajo de la información */
-@container (max-width: 760px) {
-    .fila-pokemon {
-        grid-template-columns: 100px minmax(0, 1fr) 190px;
-        grid-template-areas:
-            "imagen info stats"
-            "ataques ataques stats";
-    }
-
-    .fila-ataques {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .fila-ataques .etiqueta { grid-column: 1 / -1; }
-}
-
-/* Muy estrechas (móvil): todo en una columna */
-@container (max-width: 480px) {
-    .fila-pokemon {
-        grid-template-columns: 86px minmax(0, 1fr);
-        grid-template-areas:
-            "imagen info"
-            "ataques ataques"
-            "stats stats";
-    }
-
-    .fila-pokemon.vacia { grid-template-columns: 86px 1fr; }
-    .imagen-letra { font-size: 34px; }
 }
 
 /* ---------- Columna derecha: elegir Pokémon ---------- */
@@ -1023,8 +1124,8 @@ button {
 
 /* =========================================================
    8. CREAR EQUIPO A PANTALLA COMPLETA
-   Si la ventana mide 900px de alto o más (y no es un móvil), los 6
-   Pokémon ocupan todo el alto SIN scroll: cada fila mide 1/6 del alto.
+   Si la ventana mide 900px de alto o más (y no es un móvil), las 6
+   fichas ocupan todo el alto SIN scroll: cada una mide 1/6 del alto.
    Con menos de 900px de alto se usa el diseño normal con scroll.
    ========================================================= */
 @media (min-height: 900px) and (min-width: 801px) {
@@ -1032,72 +1133,60 @@ button {
         overflow: hidden;            /* sin scroll */
         display: flex;
         flex-direction: column;
-        padding: 14px 16px;
+        padding: 12px 14px;
     }
 
-    /* 6 filas iguales que se reparten todo el alto disponible */
+    /* 6 fichas iguales que se reparten todo el alto disponible */
     #filasEquipo {
         flex: 1;
         min-height: 0;
         display: grid;
         grid-template-rows: repeat(6, minmax(0, 1fr));
-        gap: 10px;
+        gap: 8px;
     }
 
-    /* Siempre en una sola línea: imagen | info | movimientos | stats */
+    /* Siempre en una sola línea: imagen | info | stats | movimientos */
     .fila-pokemon {
-        grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 196px;
-        grid-template-areas: "imagen info ataques stats";
-        gap: 12px;
-        padding: 8px 10px;
+        grid-template-columns: 84px minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+        grid-template-areas:
+            "cabecera cabecera cabecera cabecera"
+            "imagen   info     stats    ataques";
+        row-gap: 5px;
+        padding-bottom: 6px;
         min-height: 0;
-        align-items: stretch;
     }
 
-    .fila-pokemon.vacia { grid-template-columns: 96px 1fr; }
+    .fila-pokemon.vacia { grid-template-columns: 84px 1fr; padding: 6px 10px; }
 
-    /* La imagen ocupa todo el alto de la fila (menos el nombre) */
-    .fila-imagen {
-        height: 100%;
-        min-height: 0;
-        gap: 3px;
-    }
+    .fila-ataques { display: flex; gap: 3px; }
 
-    .imagen-letra {
-        flex: 1;
-        min-height: 0;
-        width: 100%;
-        aspect-ratio: auto;
-        font-size: 34px;
-    }
+    .ficha-nombre { font-size: 13px; padding-top: 2px; padding-bottom: 2px; }
+    .etiqueta-tipo { padding: 1px 8px; font-size: 10px; }
+    .ficha-nivel { font-size: 13px; }
 
-    .fila-nombre { font-size: 13px; padding-bottom: 0; }
+    .imagen-letra { min-height: 0; font-size: 30px; }
+    .vacia .imagen-letra { min-height: 0; }
 
-    /* Info y movimientos más compactos */
-    .fila-info,
-    .fila-ataques {
+    .fila-info { gap: 1px; min-height: 0; }
+    .ficha-etiqueta { font-size: 10px; padding: 0 6px; line-height: 1.3; }
+    .campo { padding: 0 6px; font-size: 12px; height: 20px; }
+    .objeto-icono { width: 18px; height: 18px; font-size: 10px; border-radius: 5px; }
+
+    /* La naturaleza y su efecto van en una sola línea */
+    .naturaleza {
         display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 3px;
-        min-height: 0;
+        align-items: center;
+        gap: 4px;
+        padding: 0 4px;
+        margin-top: 1px;
     }
+    .naturaleza .campo { flex: 1; min-width: 0; text-align: left; height: 18px; }
+    .naturaleza-efecto { font-size: 10px; white-space: nowrap; }
 
-    .etiqueta { font-size: 11px; gap: 1px; }
-    .campo { padding: 3px 7px; font-size: 12px; }
-    .objeto-icono { width: 24px; height: 24px; font-size: 12px; }
-    .barra-tipos span { padding: 2px 4px; }
-
-    /* Stats en líneas más bajas */
-    .fila-stats {
-        padding: 5px 8px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        font-size: 11px;
-    }
-
-    .stats-cabecera { margin-bottom: 0; }
-    .stat-fila { margin-top: 0; grid-template-columns: 26px 24px 1fr 48px; gap: 5px; }
+    .fila-stats { font-size: 11px; }
+    .stat-fila { grid-template-columns: 30px 30px 1fr 38px; padding: 0 6px; gap: 5px; }
     .stat-ev { padding: 0 2px; font-size: 11px; }
+    .stats-total { display: none; }   /* no cabe; el límite de 66 sigue funcionando */
+
+    .campo-ataque { min-height: 0; font-size: 12px; padding: 0 10px; border-width: 1.5px; }
 }

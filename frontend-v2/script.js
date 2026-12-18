@@ -58,22 +58,23 @@ const TABLA_TIPOS = {
    - habilidad, objeto y ataques: lo que más se usa.
    - base: estadísticas base [PS, Ataque, Defensa, At. Esp., Def. Esp., Velocidad].
    - habilidades: todas las que puede tener.
-   - evs: el reparto de EVs más usado (mismo orden que "base"), con el sistema de Champions. */
+   - evs: el reparto de EVs más usado (mismo orden que "base"), con el sistema de Champions.
+   - naturaleza: la naturaleza más usada. */
 const POKEMON = [
-    { nombre: "Dragapult", tipos: ["Dragón", "Fantasma"], habilidad: "Cuerpo Maldito", objeto: "Banda Focus", ataques: ["Dragodardos", "Bola Sombra", "Rayo", "Ida y Vuelta"], base: [88,120,75,100,75,142], habilidades: ["Cuerpo Maldito","Allanamiento","Cuerpo Puro"], evs: [0,32,0,0,2,32] },
-    { nombre: "Kingambit", tipos: ["Siniestro", "Acero"], habilidad: "General Supremo", objeto: "Restos", ataques: ["Golpe Bajo", "Cabeza de Hierro", "Danza Espada", "Tajo Umbrío"], base: [100,135,120,60,85,50], habilidades: ["General Supremo","Competitivo","Presión"], evs: [32,32,0,0,2,0] },
-    { nombre: "Volcarona", tipos: ["Bicho", "Fuego"], habilidad: "Cuerpo Llama", objeto: "Gafas Elegidas", ataques: ["Danza Aleteo", "Llamarada", "Zumbido", "Gigadrenado"], base: [85,60,65,135,105,100], habilidades: ["Cuerpo Llama","Llama"], evs: [0,0,0,32,2,32] },
-    { nombre: "Pelipper", tipos: ["Agua", "Volador"], habilidad: "Llovizna", objeto: "Roca Lluvia", ataques: ["Escaldar", "Vendaval", "Ida y Vuelta", "Respiro"], base: [60,50,100,95,70,65], habilidades: ["Llovizna","Vista Lince","Agua Llovida"], evs: [32,0,32,0,2,0] },
-    { nombre: "Garchomp", tipos: ["Dragón", "Tierra"], habilidad: "Piel Tosca", objeto: "Pañuelo Elegido", ataques: ["Terremoto", "Enfado", "Roca Afilada", "Danza Espada"], base: [108,130,95,80,85,102], habilidades: ["Piel Tosca","Velo Arena"], evs: [0,32,0,0,2,32] },
-    { nombre: "Dragonite", tipos: ["Dragón", "Volador"], habilidad: "Compensación", objeto: "Cinta Elegida", ataques: ["Velocidad Extrema", "Enfado", "Terremoto", "Puño Fuego"], base: [91,134,95,100,100,80], habilidades: ["Compensación","Foco Interno"], evs: [32,32,0,0,2,0] },
-    { nombre: "Mimikyu", tipos: ["Fantasma", "Hada"], habilidad: "Disfraz", objeto: "Vidasfera", ataques: ["Garra Umbría", "Carantoña", "Sombra Vil", "Danza Espada"], base: [55,90,80,50,105,96], habilidades: ["Disfraz"], evs: [0,32,0,0,2,32] },
-    { nombre: "Gholdengo", tipos: ["Acero", "Fantasma"], habilidad: "Cuerpo Áureo", objeto: "Gafas Elegidas", ataques: ["Fuerza Lingote", "Bola Sombra", "Truco", "Maquinación"], base: [87,60,95,133,91,84], habilidades: ["Cuerpo Áureo"], evs: [0,0,0,32,2,32] },
-    { nombre: "Incineroar", tipos: ["Fuego", "Siniestro"], habilidad: "Intimidación", objeto: "Baya Zidra", ataques: ["Sorpresa", "Envite Ígneo", "Amago", "Vuelta U"], base: [95,115,90,80,90,60], habilidades: ["Intimidación","Mar Llamas"], evs: [32,2,0,0,32,0] },
-    { nombre: "Amoonguss", tipos: ["Planta", "Veneno"], habilidad: "Regeneración", objeto: "Chaleco Asalto", ataques: ["Espora", "Polvo Ira", "Gigadrenado", "Protección"], base: [114,85,70,85,80,30], habilidades: ["Regeneración","Efecto Espora"], evs: [32,0,32,0,2,0] },
-    { nombre: "Tyranitar", tipos: ["Roca", "Siniestro"], habilidad: "Chorro Arena", objeto: "Restos", ataques: ["Avalancha", "Triturar", "Terremoto", "Danza Dragón"], base: [100,134,110,95,100,61], habilidades: ["Chorro Arena","Nerviosismo"], evs: [32,32,0,0,2,0] },
-    { nombre: "Excadrill", tipos: ["Tierra", "Acero"], habilidad: "Ímpetu Arena", objeto: "Vidasfera", ataques: ["Terremoto", "Cabeza de Hierro", "Avalancha", "Danza Espada"], base: [110,135,60,50,65,88], habilidades: ["Ímpetu Arena","Poder Arena","Rompemoldes"], evs: [0,32,0,0,2,32] },
-    { nombre: "Sylveon", tipos: ["Hada"], habilidad: "Piel Feérica", objeto: "Cinta Elegida", ataques: ["Vozarrón", "Fuerza Lunar", "Deseo", "Protección"], base: [95,65,65,110,130,60], habilidades: ["Piel Feérica","Gran Encanto"], evs: [32,0,0,32,2,0] },
-    { nombre: "Corviknight", tipos: ["Volador", "Acero"], habilidad: "Espejo Espina", objeto: "Restos", ataques: ["Pico Taladro", "Respiro", "Despejar", "Ida y Vuelta"], base: [98,87,105,53,85,67], habilidades: ["Espejo Espina","Presión","Nerviosismo"], evs: [32,0,32,0,2,0] }
+    { nombre: "Dragapult", tipos: ["Dragón", "Fantasma"], habilidad: "Cuerpo Maldito", objeto: "Banda Focus", ataques: ["Dragodardos", "Bola Sombra", "Rayo", "Ida y Vuelta"], base: [88,120,75,100,75,142], habilidades: ["Cuerpo Maldito","Allanamiento","Cuerpo Puro"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
+    { nombre: "Kingambit", tipos: ["Siniestro", "Acero"], habilidad: "General Supremo", objeto: "Restos", ataques: ["Golpe Bajo", "Cabeza de Hierro", "Danza Espada", "Tajo Umbrío"], base: [100,135,120,60,85,50], habilidades: ["General Supremo","Competitivo","Presión"], evs: [32,32,0,0,2,0], naturaleza: "Firme" },
+    { nombre: "Volcarona", tipos: ["Bicho", "Fuego"], habilidad: "Cuerpo Llama", objeto: "Gafas Elegidas", ataques: ["Danza Aleteo", "Llamarada", "Zumbido", "Gigadrenado"], base: [85,60,65,135,105,100], habilidades: ["Cuerpo Llama","Llama"], evs: [0,0,0,32,2,32], naturaleza: "Miedosa" },
+    { nombre: "Pelipper", tipos: ["Agua", "Volador"], habilidad: "Llovizna", objeto: "Roca Lluvia", ataques: ["Escaldar", "Vendaval", "Ida y Vuelta", "Respiro"], base: [60,50,100,95,70,65], habilidades: ["Llovizna","Vista Lince","Agua Llovida"], evs: [32,0,32,0,2,0], naturaleza: "Osada" },
+    { nombre: "Garchomp", tipos: ["Dragón", "Tierra"], habilidad: "Piel Tosca", objeto: "Pañuelo Elegido", ataques: ["Terremoto", "Enfado", "Roca Afilada", "Danza Espada"], base: [108,130,95,80,85,102], habilidades: ["Piel Tosca","Velo Arena"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
+    { nombre: "Dragonite", tipos: ["Dragón", "Volador"], habilidad: "Compensación", objeto: "Cinta Elegida", ataques: ["Velocidad Extrema", "Enfado", "Terremoto", "Puño Fuego"], base: [91,134,95,100,100,80], habilidades: ["Compensación","Foco Interno"], evs: [32,32,0,0,2,0], naturaleza: "Firme" },
+    { nombre: "Mimikyu", tipos: ["Fantasma", "Hada"], habilidad: "Disfraz", objeto: "Vidasfera", ataques: ["Garra Umbría", "Carantoña", "Sombra Vil", "Danza Espada"], base: [55,90,80,50,105,96], habilidades: ["Disfraz"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
+    { nombre: "Gholdengo", tipos: ["Acero", "Fantasma"], habilidad: "Cuerpo Áureo", objeto: "Gafas Elegidas", ataques: ["Fuerza Lingote", "Bola Sombra", "Truco", "Maquinación"], base: [87,60,95,133,91,84], habilidades: ["Cuerpo Áureo"], evs: [0,0,0,32,2,32], naturaleza: "Modesta" },
+    { nombre: "Incineroar", tipos: ["Fuego", "Siniestro"], habilidad: "Intimidación", objeto: "Baya Zidra", ataques: ["Sorpresa", "Envite Ígneo", "Amago", "Vuelta U"], base: [95,115,90,80,90,60], habilidades: ["Intimidación","Mar Llamas"], evs: [32,2,0,0,32,0], naturaleza: "Cauta" },
+    { nombre: "Amoonguss", tipos: ["Planta", "Veneno"], habilidad: "Regeneración", objeto: "Chaleco Asalto", ataques: ["Espora", "Polvo Ira", "Gigadrenado", "Protección"], base: [114,85,70,85,80,30], habilidades: ["Regeneración","Efecto Espora"], evs: [32,0,32,0,2,0], naturaleza: "Plácida" },
+    { nombre: "Tyranitar", tipos: ["Roca", "Siniestro"], habilidad: "Chorro Arena", objeto: "Restos", ataques: ["Avalancha", "Triturar", "Terremoto", "Danza Dragón"], base: [100,134,110,95,100,61], habilidades: ["Chorro Arena","Nerviosismo"], evs: [32,32,0,0,2,0], naturaleza: "Firme" },
+    { nombre: "Excadrill", tipos: ["Tierra", "Acero"], habilidad: "Ímpetu Arena", objeto: "Vidasfera", ataques: ["Terremoto", "Cabeza de Hierro", "Avalancha", "Danza Espada"], base: [110,135,60,50,65,88], habilidades: ["Ímpetu Arena","Poder Arena","Rompemoldes"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
+    { nombre: "Sylveon", tipos: ["Hada"], habilidad: "Piel Feérica", objeto: "Cinta Elegida", ataques: ["Vozarrón", "Fuerza Lunar", "Deseo", "Protección"], base: [95,65,65,110,130,60], habilidades: ["Piel Feérica","Gran Encanto"], evs: [32,0,0,32,2,0], naturaleza: "Modesta" },
+    { nombre: "Corviknight", tipos: ["Volador", "Acero"], habilidad: "Espejo Espina", objeto: "Restos", ataques: ["Pico Taladro", "Respiro", "Despejar", "Ida y Vuelta"], base: [98,87,105,53,85,67], habilidades: ["Espejo Espina","Presión","Nerviosismo"], evs: [32,0,32,0,2,0], naturaleza: "Agitada" }
 ];
 
 /* Equipos muy jugados (DATOS DE EJEMPLO).
@@ -93,6 +94,34 @@ const NOMBRES_STATS = ["PS", "Ata", "Def", "AtE", "DfE", "Vel"];
    32 puntos equivalen a los 252 EVs de los juegos principales. */
 const MAX_EV_STAT = 32;   // máximo por estadística
 const MAX_EV_TOTAL = 66;  // máximo entre todas
+
+/* Naturalezas: cada una sube un 10% una estadística ("sube") y baja un 10% otra ("baja").
+   Los números son la posición en NOMBRES_STATS (1 = Ata, 2 = Def, 3 = AtE, 4 = DfE, 5 = Vel).
+   Las que no tienen "sube" ni "baja" son neutras. */
+const NATURALEZAS = {
+    Fuerte: {}, Dócil: {}, Seria: {}, Tímida: {}, Rara: {},
+    Huraña: { sube: 1, baja: 2 }, Audaz: { sube: 1, baja: 5 }, Firme: { sube: 1, baja: 3 }, Pícara: { sube: 1, baja: 4 },
+    Osada: { sube: 2, baja: 1 }, Plácida: { sube: 2, baja: 5 }, Agitada: { sube: 2, baja: 3 }, Floja: { sube: 2, baja: 4 },
+    Modesta: { sube: 3, baja: 1 }, Afable: { sube: 3, baja: 2 }, Mansa: { sube: 3, baja: 5 }, Alocada: { sube: 3, baja: 4 },
+    Serena: { sube: 4, baja: 1 }, Amable: { sube: 4, baja: 2 }, Grosera: { sube: 4, baja: 5 }, Cauta: { sube: 4, baja: 3 },
+    Miedosa: { sube: 5, baja: 1 }, Activa: { sube: 5, baja: 2 }, Ingenua: { sube: 5, baja: 4 }, Alegre: { sube: 5, baja: 3 }
+};
+
+const NIVEL = 50; // en Pokémon Champions todos los combates son a nivel 50
+
+/* Estadística real a nivel 50 con la fórmula de Pokémon Champions:
+   - PS:    base + EV + 75
+   - Resto: (base + EV + 20) x naturaleza (1.1 si sube, 0.9 si baja), redondeado hacia abajo */
+function calcularStat(base, ev, indice, naturaleza) {
+    if (indice === 0) return base + ev + 75;
+
+    const efecto = NATURALEZAS[naturaleza] || {};
+    let multiplicador = 1;
+    if (efecto.sube === indice) multiplicador = 1.1;
+    if (efecto.baja === indice) multiplicador = 0.9;
+
+    return Math.floor((base + ev + 20) * multiplicador);
+}
 
 // Objetos para el autocompletado del campo "Objeto"
 const OBJETOS = ["Banda Focus", "Restos", "Gafas Elegidas", "Cinta Elegida", "Pañuelo Elegido", "Vidasfera",
@@ -218,7 +247,8 @@ function crearHueco(pokemon) {
         habilidad: pokemon.habilidad,
         objeto: pokemon.objeto,
         ataques: [...pokemon.ataques],
-        evs: [...pokemon.evs]
+        evs: [...pokemon.evs],
+        naturaleza: pokemon.naturaleza
     };
 }
 
@@ -302,69 +332,101 @@ function crearFila(hueco, indice) {
     const pokemon = buscarPokemon(hueco.nombre);
     fila.style.setProperty("--color-tipo", colorDe(pokemon));
 
-    // Listas para el autocompletado (<datalist>)
+    // Opciones de los desplegables y listas de autocompletado (<datalist>)
     const opcionesHabilidad = pokemon.habilidades
         .map(h => `<option ${h === hueco.habilidad ? "selected" : ""}>${h}</option>`).join("");
+    const opcionesNaturaleza = Object.keys(NATURALEZAS)
+        .map(n => `<option ${n === hueco.naturaleza ? "selected" : ""}>${n}</option>`).join("");
     const listaAtaques = [...new Set([...pokemon.ataques, ...ATAQUES_COMUNES])]
         .map(a => `<option value="${a}">`).join("");
     const listaObjetos = OBJETOS.map(o => `<option value="${o}">`).join("");
 
-    const inputsAtaques = hueco.ataques
-        .map((ataque, i) => `<input class="campo" list="ataques-${indice}" value="${ataque}" data-ataque="${i}" aria-label="Ataque ${i + 1}">`)
+    // Etiquetas de tipo rectangulares (sin icono)
+    const etiquetasTipo = pokemon.tipos
+        .map(tipo => `<span class="etiqueta-tipo" style="--color-tipo:${COLORES_TIPO[tipo]}">${tipo}</span>`)
         .join("");
 
+    const inputsAtaques = hueco.ataques
+        .map((ataque, i) => `<input class="campo-ataque" list="ataques-${indice}" value="${ataque}" data-ataque="${i}" aria-label="Ataque ${i + 1}">`)
+        .join("");
+
+    // Una línea por estadística: nombre | valor real | barra de EVs | EVs
     const filasStats = NOMBRES_STATS.map((stat, i) => `
-        <div class="stat-fila">
+        <div class="stat-fila" data-stat="${i}">
             <span class="stat-nombre">${stat}</span>
-            <span class="stat-base">${pokemon.base[i]}</span>
-            <div class="stat-barra"><div style="width:${Math.min(100, pokemon.base[i] / 180 * 100)}%"></div></div>
+            <span class="stat-valor"></span>
+            <div class="stat-barra"><div></div></div>
             <input class="stat-ev" type="number" min="0" max="${MAX_EV_STAT}" step="1" value="${hueco.evs[i]}" data-ev="${i}" aria-label="EVs de ${stat}">
         </div>
     `).join("");
 
-    const totalEvs = hueco.evs.reduce((suma, ev) => suma + ev, 0);
-
     fila.innerHTML = `
-        <button class="boton-quitar" type="button" title="Quitar del equipo">×</button>
+        <!-- Cabecera: nombre, tipos y nivel -->
+        <header class="ficha-cabecera">
+            <span class="ficha-nombre">${pokemon.nombre}</span>
+            <div class="ficha-tipos">${etiquetasTipo}</div>
+            <span class="ficha-nivel">Nv. ${NIVEL}</span>
+            <button class="boton-quitar" type="button" title="Quitar del equipo">×</button>
+        </header>
 
-        <!-- 1. Imagen y nombre -->
+        <!-- Imagen (pulsa para cambiar este Pokémon) -->
         <button class="fila-imagen" type="button" title="Pulsa para cambiar este Pokémon">
             <span class="imagen-letra">${pokemon.nombre[0]}</span>
-            <span class="fila-nombre">${pokemon.nombre}</span>
         </button>
 
-        <!-- 2. Tipos, habilidad y objeto -->
+        <!-- Habilidad, objeto y naturaleza -->
         <div class="fila-info">
-            ${barraTipos(pokemon)}
-            <label class="etiqueta">Habilidad
-                <select class="campo" data-campo="habilidad">${opcionesHabilidad}</select>
-            </label>
-            <label class="etiqueta">Objeto
-                <div class="objeto">
-                    <span class="objeto-icono">${hueco.objeto ? hueco.objeto[0] : "?"}</span>
-                    <input class="campo" list="objetos-${indice}" value="${hueco.objeto}" data-campo="objeto">
-                </div>
-            </label>
+            <span class="ficha-etiqueta amarilla">Habilidad</span>
+            <select class="campo" data-campo="habilidad">${opcionesHabilidad}</select>
+
+            <span class="ficha-etiqueta azul">Objeto</span>
+            <div class="objeto">
+                <span class="objeto-icono">${hueco.objeto ? hueco.objeto[0] : "?"}</span>
+                <input class="campo" list="objetos-${indice}" value="${hueco.objeto}" data-campo="objeto" aria-label="Objeto">
+            </div>
             <datalist id="objetos-${indice}">${listaObjetos}</datalist>
+
+            <div class="naturaleza">
+                <select class="campo" data-campo="naturaleza" aria-label="Naturaleza">${opcionesNaturaleza}</select>
+                <span class="naturaleza-efecto"></span>
+            </div>
         </div>
 
-        <!-- 3. Movimientos -->
+        <!-- Tabla de estadísticas -->
+        <div class="fila-stats">
+            ${filasStats}
+            <div class="stats-total"></div>
+        </div>
+
+        <!-- Movimientos -->
         <div class="fila-ataques">
-            <span class="etiqueta">Movimientos</span>
             ${inputsAtaques}
             <datalist id="ataques-${indice}">${listaAtaques}</datalist>
         </div>
-
-        <!-- 4. Estadísticas y EVs -->
-        <div class="fila-stats">
-            <!-- El total de EVs va en la cabecera para que la fila ocupe menos alto -->
-            <div class="stats-cabecera">
-                <span>Stats</span>
-                <span class="stats-total ${totalEvs > MAX_EV_TOTAL ? "rojo" : ""}">EV ${totalEvs} / ${MAX_EV_TOTAL}</span>
-            </div>
-            ${filasStats}
-        </div>
     `;
+
+    // Rellena los valores, las barras y la naturaleza (se llama al principio y en cada cambio)
+    function actualizarStats() {
+        const efecto = NATURALEZAS[hueco.naturaleza] || {};
+
+        fila.querySelectorAll(".stat-fila").forEach(linea => {
+            const i = Number(linea.dataset.stat);
+            const valor = linea.querySelector(".stat-valor");
+            valor.textContent = calcularStat(pokemon.base[i], hueco.evs[i], i, hueco.naturaleza);
+            // Rojo si la naturaleza la sube, azul si la baja
+            valor.className = "stat-valor" + (efecto.sube === i ? " sube" : "") + (efecto.baja === i ? " baja" : "");
+            linea.querySelector(".stat-barra div").style.width = (hueco.evs[i] / MAX_EV_STAT * 100) + "%";
+        });
+
+        fila.querySelector(".naturaleza-efecto").innerHTML = efecto.sube
+            ? `<span class="rojo">+${NOMBRES_STATS[efecto.sube]}</span> | <span class="azul-texto">-${NOMBRES_STATS[efecto.baja]}</span>`
+            : "Neutra";
+
+        const total = hueco.evs.reduce((suma, ev) => suma + ev, 0);
+        fila.querySelector(".stats-total").textContent = `EV ${total} / ${MAX_EV_TOTAL}`;
+    }
+
+    actualizarStats();
 
     // --- Eventos de la fila ---
     fila.querySelector(".fila-imagen").addEventListener("click", () => seleccionarHueco(indice));
@@ -377,6 +439,7 @@ function crearFila(hueco, indice) {
             if (campo.dataset.campo === "objeto") {
                 fila.querySelector(".objeto-icono").textContent = campo.value ? campo.value[0] : "?";
             }
+            if (campo.dataset.campo === "naturaleza") actualizarStats();
         });
     });
 
@@ -396,11 +459,7 @@ function crearFila(hueco, indice) {
             const valor = Math.max(0, Math.min(MAX_EV_STAT, quedan, Number(campo.value) || 0));
             campo.value = valor;
             hueco.evs[campo.dataset.ev] = valor;
-
-            const total = hueco.evs.reduce((suma, ev) => suma + ev, 0);
-            const textoTotal = fila.querySelector(".stats-total");
-            textoTotal.textContent = `EV ${total} / ${MAX_EV_TOTAL}`;
-            textoTotal.classList.toggle("rojo", total > MAX_EV_TOTAL);
+            actualizarStats();
         });
     });
 
