@@ -436,7 +436,7 @@ button {
     white-space: nowrap;
 }
 
-.ficha-tipos { display: flex; gap: 6px; flex: 1; }
+.ficha-tipos { display: flex; gap: 6px; flex: 1; min-width: 0; overflow: hidden; }
 
 /* Etiqueta de tipo: rectángulo con el color del tipo, sin icono */
 .etiqueta-tipo {
@@ -450,7 +450,7 @@ button {
     border-radius: 4px;
 }
 
-.ficha-nivel { font-weight: 800; font-size: 14px; }
+.ficha-nivel { font-weight: 800; font-size: 14px; white-space: nowrap; }
 
 .boton-quitar {
     width: 22px;
@@ -587,7 +587,7 @@ button {
 .stat-fila {
     flex: 1;
     display: grid;
-    grid-template-columns: 36px 36px 1fr 24px;
+    grid-template-columns: 36px 36px 1fr 34px;
     align-items: center;
     gap: 6px;
     padding: 1px 8px;
@@ -599,35 +599,99 @@ button {
 .stat-valor.sube { color: var(--rojo); }
 .stat-valor.baja { color: var(--azul); }
 
-/* 32 casillas pulsables: cada una es 1 EV */
-.stat-casillas {
-    display: grid;
-    grid-template-columns: repeat(32, 1fr);
+/* Deslizador de EVs: las 32 casillas se ven debajo y el
+   <input type="range"> transparente va encima para poder arrastrar */
+.stat-deslizador {
+    position: relative;
     height: 70%;
     min-height: 10px;
     max-height: 18px;
+}
+
+.stat-casillas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
     border: 1px solid var(--borde);
     background: var(--superficie-2);
+    pointer-events: none;   /* los clics los recibe el deslizador */
 }
 
-.casilla {
-    border: none;
-    border-right: 1px solid var(--borde);
-    background: transparent;
-    padding: 0;
-    min-width: 0;
-}
-
+.casilla { border-right: 1px solid var(--borde); }
 .casilla:last-child { border-right: none; }
 .casilla.llena { background: var(--amarillo); border-right-color: #E0AC00; }
-.casilla:hover { background: var(--azul-suave); }
-.casilla.llena:hover { background: #FFD84D; }
 
-.stat-ev {
-    text-align: right;
-    color: var(--azul);
-    font-weight: 700;
+/* El deslizador: sin fondo propio, solo se ve el círculo para arrastrar */
+.stat-rango {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
 }
+
+/* La pista es una línea de 2px (invisible) centrada; el círculo se centra sobre ella */
+.stat-rango::-webkit-slider-runnable-track { background: transparent; height: 2px; }
+.stat-rango::-moz-range-track { background: transparent; height: 2px; }
+
+.stat-rango::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: var(--azul);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.stat-rango::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--azul);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.stat-rango:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+/* Campo para escribir los EVs a mano (sin las flechas de subir y bajar) */
+.stat-ev {
+    width: 100%;
+    padding: 0 2px;
+    border: 1px solid var(--borde);
+    border-radius: 5px;
+    background: var(--superficie);
+    color: var(--azul);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.stat-ev::-webkit-outer-spin-button,
+.stat-ev::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.stat-ev:focus { outline: 2px solid var(--azul); border-color: transparent; }
+
+/* Contador de EVs que quedan por repartir (en la cabecera de la ficha) */
+.ev-restantes {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    white-space: nowrap;
+}
+
+.ev-restantes b { color: var(--azul); font-size: 13px; }
+.ev-restantes.agotados b { color: var(--verde); }
+.ev-restantes .texto-corto { display: none; }
 
 /* --- Movimientos: botones que abren la lista de movimientos --- */
 .fila-ataques {
@@ -713,6 +777,10 @@ button {
     .ficha-nombre { font-size: 14px; padding-right: 26px; }
     .etiqueta-tipo { padding: 2px 6px; font-size: 10px; }
     .stat-fila { padding: 3px 8px; }
+    .ev-restantes .texto-largo { display: none; }
+    .ficha-cabecera { gap: 5px; }
+    .ficha-nombre { padding-right: 22px; }
+    .ev-restantes .texto-corto { display: inline; }
 }
 
 /* Barra de tipos de las tarjetas de la derecha: una mitad por tipo */
@@ -1394,7 +1462,10 @@ button {
     .campo-etiqueta { font-size: 11px; }
 
     .fila-stats { font-size: 11px; padding: 1px 0; }
-    .stat-fila { grid-template-columns: 30px 30px 1fr 20px; padding: 0 6px; gap: 5px; }
+    .stat-fila { grid-template-columns: 30px 30px 1fr 30px; padding: 0 6px; gap: 6px; }
+    .stat-ev { font-size: 11px; padding: 0; }
+    .stat-rango::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -5px; }
+    .ev-restantes { font-size: 11px; }
 
     .boton-ataque { min-height: 0; font-size: 12px; padding: 0 10px; border-width: 1.5px; }
 }

@@ -458,18 +458,23 @@ function crearFila(hueco, indice) {
         .map((ataque, i) => `<button class="boton-ataque ${activo("ataque", i)}" type="button" data-elegir="ataque" data-ataque="${i}">${ataque || "&nbsp;"}</button>`)
         .join("");
 
-    // Una línea por estadística: nombre | valor real | 32 casillas | EVs
+    /* Una línea por estadística: nombre | valor real | deslizador | EVs escritos a mano
+       El deslizador es un <input type="range"> transparente colocado ENCIMA de las
+       32 casillas: las casillas son solo el dibujo y el deslizador es lo que se arrastra. */
     const filasStats = NOMBRES_STATS.map((stat, i) => {
         let casillas = "";
         for (let c = 1; c <= MAX_EV_STAT; c++) {
-            casillas += `<button class="casilla" type="button" data-casilla="${c}" aria-label="${stat}: ${c} EVs"></button>`;
+            casillas += `<span class="casilla" data-casilla="${c}"></span>`;
         }
         return `
             <div class="stat-fila" data-stat="${i}">
                 <span class="stat-nombre">${stat}</span>
                 <span class="stat-valor"></span>
-                <div class="stat-casillas">${casillas}</div>
-                <span class="stat-ev"></span>
+                <div class="stat-deslizador">
+                    <div class="stat-casillas">${casillas}</div>
+                    <input class="stat-rango" type="range" min="0" max="${MAX_EV_STAT}" step="1" aria-label="EVs de ${stat}">
+                </div>
+                <input class="stat-ev" type="number" min="0" max="${MAX_EV_STAT}" inputmode="numeric" aria-label="Escribe los EVs de ${stat}">
             </div>
         `;
     }).join("");
@@ -479,6 +484,7 @@ function crearFila(hueco, indice) {
         <header class="ficha-cabecera">
             <span class="ficha-nombre">${pokemon.nombre}</span>
             <div class="ficha-tipos">${etiquetasTipo}</div>
+            <span class="ev-restantes" title="EVs que quedan por repartir (máximo ${MAX_EV_TOTAL})"><span class="texto-largo">EV restantes:</span><span class="texto-corto">EV:</span> <b></b></span>
             <span class="ficha-nivel">Nv. ${NIVEL}</span>
             <button class="boton-quitar" type="button" title="Quitar del equipo">×</button>
         </header>
@@ -526,8 +532,17 @@ function crearFila(hueco, indice) {
             linea.querySelectorAll(".casilla").forEach(casilla => {
                 casilla.classList.toggle("llena", Number(casilla.dataset.casilla) <= hueco.evs[i]);
             });
-            linea.querySelector(".stat-ev").textContent = hueco.evs[i];
+            linea.querySelector(".stat-rango").value = hueco.evs[i];
+            // No reescribimos el número mientras el usuario lo está escribiendo
+            const campo = linea.querySelector(".stat-ev");
+            if (document.activeElement !== campo) campo.value = hueco.evs[i];
         });
+
+        // EVs que quedan por repartir
+        const restantes = MAX_EV_TOTAL - hueco.evs.reduce((suma, ev) => suma + ev, 0);
+        const marcador = fila.querySelector(".ev-restantes");
+        marcador.querySelector("b").textContent = restantes;
+        marcador.classList.toggle("agotados", restantes === 0);
     }
 
     actualizarStats();
@@ -544,27 +559,36 @@ function crearFila(hueco, indice) {
         });
     });
 
-    // Casillas de EVs: pulsar la casilla 10 pone 10 EVs.
-    // Si pulsas la última casilla llena, se quita (así puedes bajar hasta 0).
+    // Pone los EVs de una estadística sin pasar de 32 ni de los que quedan hasta 66
+    function ponerEvs(i, valor) {
+        valor = Math.max(0, Math.min(MAX_EV_STAT, Math.round(Number(valor) || 0)));
+
+        const usadosEnOtras = hueco.evs.reduce((suma, ev) => suma + ev, 0) - hueco.evs[i];
+        const quedan = MAX_EV_TOTAL - usadosEnOtras;
+        if (valor > quedan) {
+            valor = quedan;
+            mostrarMensaje(`Solo quedan ${quedan} EVs por repartir (máximo ${MAX_EV_TOTAL} en total).`);
+        }
+
+        hueco.evs[i] = valor;
+        actualizarStats();
+    }
+
     fila.querySelectorAll(".stat-fila").forEach(linea => {
         const i = Number(linea.dataset.stat);
+        const rango = linea.querySelector(".stat-rango");
+        const campo = linea.querySelector(".stat-ev");
 
-        linea.querySelectorAll(".casilla").forEach(casilla => {
-            casilla.addEventListener("click", () => {
-                let valor = Number(casilla.dataset.casilla);
-                if (valor === hueco.evs[i]) valor--;
+        // Deslizador: se actualiza mientras arrastras ("input")
+        rango.addEventListener("input", () => ponerEvs(i, rango.value));
 
-                // No se puede pasar de 66 entre todas las estadísticas
-                const usadosEnOtras = hueco.evs.reduce((suma, ev) => suma + ev, 0) - hueco.evs[i];
-                const quedan = MAX_EV_TOTAL - usadosEnOtras;
-                if (valor > quedan) {
-                    valor = quedan;
-                    mostrarMensaje(`Solo quedan ${quedan} EVs: el máximo es ${MAX_EV_TOTAL} en total.`);
-                }
-
-                hueco.evs[i] = valor;
-                actualizarStats();
-            });
+        // Número escrito a mano: se aplica al salir del campo o al pulsar Enter ("change")
+        campo.addEventListener("change", () => {
+            ponerEvs(i, campo.value);
+            campo.value = hueco.evs[i];
+        });
+        campo.addEventListener("keydown", evento => {
+            if (evento.key === "Enter") campo.blur();
         });
     });
 
