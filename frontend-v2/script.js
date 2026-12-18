@@ -157,7 +157,7 @@ function mostrarSeccion() {
         }
     });
 
-    // En "Crear equipo" usamos toda la pantalla: se ocultan el menú y la barra superior
+    // En "Crear equipo" se oculta la barra superior (y el menú solo en pantallas pequeñas)
     document.body.classList.toggle("modo-equipo", id === "equipo");
 
     cerrarMenuMovil();
