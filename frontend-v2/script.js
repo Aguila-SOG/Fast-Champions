@@ -69,7 +69,7 @@ const POKEMON = [
     { nombre: "Dragonite", tipos: ["Dragón", "Volador"], habilidad: "Compensación", objeto: "Cinta Elegida", ataques: ["Velocidad Extrema", "Enfado", "Terremoto", "Puño Fuego"], base: [91,134,95,100,100,80], habilidades: ["Compensación","Foco Interno"], evs: [32,32,0,0,2,0], naturaleza: "Firme" },
     { nombre: "Mimikyu", tipos: ["Fantasma", "Hada"], habilidad: "Disfraz", objeto: "Vidasfera", ataques: ["Garra Umbría", "Carantoña", "Sombra Vil", "Danza Espada"], base: [55,90,80,50,105,96], habilidades: ["Disfraz"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
     { nombre: "Gholdengo", tipos: ["Acero", "Fantasma"], habilidad: "Cuerpo Áureo", objeto: "Gafas Elegidas", ataques: ["Fuerza Lingote", "Bola Sombra", "Truco", "Maquinación"], base: [87,60,95,133,91,84], habilidades: ["Cuerpo Áureo"], evs: [0,0,0,32,2,32], naturaleza: "Modesta" },
-    { nombre: "Incineroar", tipos: ["Fuego", "Siniestro"], habilidad: "Intimidación", objeto: "Baya Zidra", ataques: ["Sorpresa", "Envite Ígneo", "Amago", "Vuelta U"], base: [95,115,90,80,90,60], habilidades: ["Intimidación","Mar Llamas"], evs: [32,2,0,0,32,0], naturaleza: "Cauta" },
+    { nombre: "Incineroar", tipos: ["Fuego", "Siniestro"], habilidad: "Intimidación", objeto: "Baya Zidra", ataques: ["Sorpresa", "Envite Ígneo", "Última Palabra", "Desarme"], base: [95,115,90,80,90,60], habilidades: ["Intimidación","Mar Llamas"], evs: [32,2,0,0,32,0], naturaleza: "Cauta" },
     { nombre: "Amoonguss", tipos: ["Planta", "Veneno"], habilidad: "Regeneración", objeto: "Chaleco Asalto", ataques: ["Espora", "Polvo Ira", "Gigadrenado", "Protección"], base: [114,85,70,85,80,30], habilidades: ["Regeneración","Efecto Espora"], evs: [32,0,32,0,2,0], naturaleza: "Plácida" },
     { nombre: "Tyranitar", tipos: ["Roca", "Siniestro"], habilidad: "Chorro Arena", objeto: "Restos", ataques: ["Avalancha", "Triturar", "Terremoto", "Danza Dragón"], base: [100,134,110,95,100,61], habilidades: ["Chorro Arena","Nerviosismo"], evs: [32,32,0,0,2,0], naturaleza: "Firme" },
     { nombre: "Excadrill", tipos: ["Tierra", "Acero"], habilidad: "Ímpetu Arena", objeto: "Vidasfera", ataques: ["Terremoto", "Cabeza de Hierro", "Avalancha", "Danza Espada"], base: [110,135,60,50,65,88], habilidades: ["Ímpetu Arena","Poder Arena","Rompemoldes"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
@@ -128,7 +128,62 @@ const OBJETOS = ["Banda Focus", "Restos", "Gafas Elegidas", "Cinta Elegida", "Pa
     "Chaleco Asalto", "Baya Zidra", "Roca Lluvia", "Casco Dentado", "Botas Gruesas", "Hierba Blanca"];
 
 // Ataques que casi todos pueden aprender (se añaden al autocompletado)
-const ATAQUES_COMUNES = ["Protección", "Sustituto", "Descanso", "Tóxico", "Teraexplosión"];
+const ATAQUES_COMUNES = ["Protección", "Sustituto", "Descanso", "Tóxico"];
+
+/* Datos de cada movimiento (DATOS DE EJEMPLO, sacados de los juegos principales;
+   habrá que revisarlos con los datos reales de Pokémon Champions).
+   - categoria: "Física", "Especial" o "Estado"
+   - potencia y precision: null si no tiene (se muestra "—")
+   - objetivos: a cuántos Pokémon afecta en combate doble ("1", "2", "Todos" o "Usuario") */
+const MOVIMIENTOS = {
+    "Dragodardos":       { tipo: "Dragón",    categoria: "Física",   potencia: 50,   precision: 100,  pp: 10, objetivos: "1",       descripcion: "Golpea dos veces." },
+    "Bola Sombra":       { tipo: "Fantasma",  categoria: "Especial", potencia: 80,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "20% de bajar la Def. Esp. del rival." },
+    "Rayo":              { tipo: "Eléctrico", categoria: "Especial", potencia: 90,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "10% de paralizar al rival." },
+    "Ida y Vuelta":      { tipo: "Bicho",     categoria: "Física",   potencia: 70,   precision: 100,  pp: 20, objetivos: "1",       descripcion: "Tras atacar, el usuario vuelve y entra otro." },
+    "Golpe Bajo":        { tipo: "Siniestro", categoria: "Física",   potencia: 70,   precision: 100,  pp: 5,  objetivos: "1",       descripcion: "Ataca primero si el rival va a atacar." },
+    "Cabeza de Hierro":  { tipo: "Acero",     categoria: "Física",   potencia: 80,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "30% de hacer retroceder al rival." },
+    "Danza Espada":      { tipo: "Normal",    categoria: "Estado",   potencia: null, precision: null, pp: 20, objetivos: "Usuario", descripcion: "Sube mucho el Ataque del usuario." },
+    "Tajo Umbrío":       { tipo: "Siniestro", categoria: "Física",   potencia: 70,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "Alta probabilidad de golpe crítico." },
+    "Danza Aleteo":      { tipo: "Bicho",     categoria: "Estado",   potencia: null, precision: null, pp: 20, objetivos: "Usuario", descripcion: "Sube At. Esp., Def. Esp. y Velocidad." },
+    "Llamarada":         { tipo: "Fuego",     categoria: "Especial", potencia: 110,  precision: 85,   pp: 5,  objetivos: "1",       descripcion: "10% de quemar al rival." },
+    "Zumbido":           { tipo: "Bicho",     categoria: "Especial", potencia: 90,   precision: 100,  pp: 10, objetivos: "1",       descripcion: "10% de bajar la Def. Esp. del rival." },
+    "Gigadrenado":       { tipo: "Planta",    categoria: "Especial", potencia: 75,   precision: 100,  pp: 10, objetivos: "1",       descripcion: "Recupera la mitad del daño causado." },
+    "Escaldar":          { tipo: "Agua",      categoria: "Especial", potencia: 80,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "30% de quemar al rival." },
+    "Vendaval":          { tipo: "Volador",   categoria: "Especial", potencia: 110,  precision: 70,   pp: 10, objetivos: "1",       descripcion: "30% de confundir. Con lluvia no falla." },
+    "Respiro":           { tipo: "Volador",   categoria: "Estado",   potencia: null, precision: null, pp: 10, objetivos: "Usuario", descripcion: "Recupera la mitad de sus PS." },
+    "Terremoto":         { tipo: "Tierra",    categoria: "Física",   potencia: 100,  precision: 100,  pp: 10, objetivos: "Todos",   descripcion: "Golpea a todos los Pokémon a su alrededor." },
+    "Enfado":            { tipo: "Dragón",    categoria: "Física",   potencia: 120,  precision: 100,  pp: 10, objetivos: "1",       descripcion: "Ataca 2 o 3 turnos y luego se confunde." },
+    "Roca Afilada":      { tipo: "Roca",      categoria: "Física",   potencia: 100,  precision: 80,   pp: 5,  objetivos: "1",       descripcion: "Alta probabilidad de golpe crítico." },
+    "Velocidad Extrema": { tipo: "Normal",    categoria: "Física",   potencia: 80,   precision: 100,  pp: 5,  objetivos: "1",       descripcion: "Prioridad +2: ataca casi siempre primero." },
+    "Puño Fuego":        { tipo: "Fuego",     categoria: "Física",   potencia: 75,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "10% de quemar al rival." },
+    "Garra Umbría":      { tipo: "Fantasma",  categoria: "Física",   potencia: 70,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "Alta probabilidad de golpe crítico." },
+    "Carantoña":         { tipo: "Hada",      categoria: "Física",   potencia: 90,   precision: 90,   pp: 10, objetivos: "1",       descripcion: "10% de bajar el Ataque del rival." },
+    "Sombra Vil":        { tipo: "Fantasma",  categoria: "Física",   potencia: 40,   precision: 100,  pp: 30, objetivos: "1",       descripcion: "Prioridad +1: ataca antes que el rival." },
+    "Fuerza Lingote":    { tipo: "Acero",     categoria: "Especial", potencia: 120,  precision: 100,  pp: 5,  objetivos: "2",       descripcion: "Golpea a los rivales y baja el At. Esp. del usuario." },
+    "Truco":             { tipo: "Psíquico",  categoria: "Estado",   potencia: null, precision: 100,  pp: 10, objetivos: "1",       descripcion: "Intercambia los objetos con el rival." },
+    "Maquinación":       { tipo: "Siniestro", categoria: "Estado",   potencia: null, precision: null, pp: 20, objetivos: "Usuario", descripcion: "Sube mucho el At. Esp. del usuario." },
+    "Sorpresa":          { tipo: "Normal",    categoria: "Física",   potencia: 40,   precision: 100,  pp: 10, objetivos: "1",       descripcion: "Solo el primer turno. Hace retroceder. Prioridad +3." },
+    "Envite Ígneo":      { tipo: "Fuego",     categoria: "Física",   potencia: 120,  precision: 100,  pp: 15, objetivos: "1",       descripcion: "El usuario también recibe daño. 10% de quemar." },
+    "Última Palabra":    { tipo: "Siniestro", categoria: "Estado",   potencia: null, precision: 100,  pp: 20, objetivos: "1",       descripcion: "Baja Ataque y At. Esp. del rival y el usuario cambia." },
+    "Desarme":           { tipo: "Siniestro", categoria: "Física",   potencia: 65,   precision: 100,  pp: 20, objetivos: "1",       descripcion: "Quita el objeto al rival. Más potencia si lo tenía." },
+    "Espora":            { tipo: "Planta",    categoria: "Estado",   potencia: null, precision: 100,  pp: 15, objetivos: "1",       descripcion: "Duerme al rival." },
+    "Polvo Ira":         { tipo: "Bicho",     categoria: "Estado",   potencia: null, precision: null, pp: 20, objetivos: "Usuario", descripcion: "Atrae hacia sí los ataques de los rivales." },
+    "Protección":        { tipo: "Normal",    categoria: "Estado",   potencia: null, precision: null, pp: 10, objetivos: "Usuario", descripcion: "Se protege de casi todos los ataques ese turno." },
+    "Avalancha":         { tipo: "Roca",      categoria: "Física",   potencia: 75,   precision: 90,   pp: 10, objetivos: "2",       descripcion: "Golpea a los rivales. 30% de hacerlos retroceder." },
+    "Triturar":          { tipo: "Siniestro", categoria: "Física",   potencia: 80,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "20% de bajar la Defensa del rival." },
+    "Danza Dragón":      { tipo: "Dragón",    categoria: "Estado",   potencia: null, precision: null, pp: 20, objetivos: "Usuario", descripcion: "Sube el Ataque y la Velocidad del usuario." },
+    "Vozarrón":          { tipo: "Normal",    categoria: "Especial", potencia: 90,   precision: 100,  pp: 10, objetivos: "2",       descripcion: "Golpea a los rivales con un grito." },
+    "Fuerza Lunar":      { tipo: "Hada",      categoria: "Especial", potencia: 95,   precision: 100,  pp: 15, objetivos: "1",       descripcion: "30% de bajar el At. Esp. del rival." },
+    "Deseo":             { tipo: "Normal",    categoria: "Estado",   potencia: null, precision: null, pp: 10, objetivos: "Usuario", descripcion: "Al turno siguiente recupera la mitad de los PS." },
+    "Pico Taladro":      { tipo: "Volador",   categoria: "Física",   potencia: 80,   precision: 100,  pp: 20, objetivos: "1",       descripcion: "Ataque sin efecto adicional." },
+    "Despejar":          { tipo: "Volador",   categoria: "Estado",   potencia: null, precision: null, pp: 15, objetivos: "1",       descripcion: "Quita trampas y barreras. Baja la Evasión." },
+    "Sustituto":         { tipo: "Normal",    categoria: "Estado",   potencia: null, precision: null, pp: 10, objetivos: "Usuario", descripcion: "Gasta 1/4 de sus PS para crear un sustituto." },
+    "Descanso":          { tipo: "Psíquico",  categoria: "Estado",   potencia: null, precision: null, pp: 5,  objetivos: "Usuario", descripcion: "Duerme 2 turnos y recupera todos los PS." },
+    "Tóxico":            { tipo: "Veneno",    categoria: "Estado",   potencia: null, precision: 90,   pp: 10, objetivos: "1",       descripcion: "Envenena gravemente al rival." }
+};
+
+// Icono de cada categoría de movimiento
+const ICONOS_CATEGORIA = { "Física": "✸", "Especial": "◎", "Estado": "✦" };
 
 /* EL EQUIPO
    Es una lista de 6 huecos. Cada hueco es "null" (vacío) o un objeto con
@@ -598,6 +653,18 @@ function pintarPanel() {
         // Primero las recomendadas
         .sort((a, b) => Number(b.recomendada) - Number(a.recomendada));
 
+    // Los movimientos se pintan como filas con todos sus datos
+    if (seleccion.tipo === "ataque") {
+        listaOpciones.className = "lista-movimientos";
+        listaOpciones.innerHTML = opciones.map(op => filaMovimiento(op, op.valor === actual)).join("")
+            || `<p class="texto-suave">No hay resultados.</p>`;
+        listaOpciones.querySelectorAll(".opcion").forEach(boton => {
+            boton.addEventListener("click", () => aplicarOpcion(boton.dataset.valor));
+        });
+        return;
+    }
+
+    listaOpciones.className = "lista-opciones";
     listaOpciones.innerHTML = opciones.map(op => `
         <button class="opcion ${op.valor === actual ? "actual" : ""}" type="button" data-valor="${op.valor}">
             ${op.icono ? `<span class="objeto-icono">${op.icono}</span>` : ""}
@@ -610,6 +677,27 @@ function pintarPanel() {
     listaOpciones.querySelectorAll(".opcion").forEach(boton => {
         boton.addEventListener("click", () => aplicarOpcion(boton.dataset.valor));
     });
+}
+
+// Una fila de movimiento: nombre | categoría | tipo | Pot. | Prec. | PP | Obj. | descripción
+function filaMovimiento(op, esActual) {
+    const m = MOVIMIENTOS[op.valor];
+    if (!m) return "";
+    const guion = valor => valor === null ? "—" : valor;
+
+    return `
+        <button class="opcion movimiento ${esActual ? "actual" : ""}" type="button" data-valor="${op.valor}">
+            <span class="mov-nombre">${op.recomendada ? `<span class="opcion-estrella" title="Más usado">★</span>` : ""}${op.valor}</span>
+            <span class="mov-categoria ${m.categoria === "Física" ? "fisica" : m.categoria === "Especial" ? "especial" : "estado"}"
+                  title="${m.categoria}">${ICONOS_CATEGORIA[m.categoria]}</span>
+            <span class="mov-tipo" style="--color-tipo:${COLORES_TIPO[m.tipo]}">${m.tipo}</span>
+            <span class="mov-dato"><small>Pot.</small>${guion(m.potencia)}</span>
+            <span class="mov-dato"><small>Prec.</small>${m.precision === null ? "—" : m.precision + "%"}</span>
+            <span class="mov-dato"><small>PP</small>${m.pp}</span>
+            <span class="mov-dato"><small>Obj.</small>${m.objetivos}</span>
+            <span class="mov-descripcion">${m.descripcion}</span>
+        </button>
+    `;
 }
 
 // Guarda la opción elegida en la ficha y vuelve al panel de Pokémon

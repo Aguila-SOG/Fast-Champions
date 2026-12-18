@@ -923,6 +923,122 @@ button {
 .opcion-detalle { font-size: 12px; font-weight: 700; color: var(--texto-suave); }
 .opcion-estrella { color: var(--amarillo); font-size: 16px; }
 
+/* ---------- Lista de movimientos ----------
+   Cada movimiento es una fila: arriba los datos y debajo la descripción.
+   En pantallas anchas la descripción va a la derecha en la misma línea. */
+.lista-movimientos {
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.opcion.movimiento {
+    display: grid;
+    /* Panel estrecho (móvil): 3 líneas -> nombre / datos / descripción */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+        "nombre nombre cat  tipo"
+        "pot    prec   pp   obj"
+        "desc   desc   desc desc";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 2px;
+    border: none;
+    border-bottom: 1px solid var(--borde);
+    border-radius: 0;
+    padding: 8px 12px;
+}
+
+.opcion.movimiento:nth-child(even) { background: var(--superficie-2); }
+.opcion.movimiento:hover { background: var(--azul-suave); }
+.opcion.movimiento.actual { background: var(--amarillo-suave); box-shadow: inset 4px 0 0 var(--amarillo); }
+
+.mov-nombre { grid-area: nombre; font-weight: 700; display: flex; gap: 4px; align-items: center; }
+
+/* Icono de categoría: física (naranja), especial (azul) y estado (gris) */
+.mov-categoria {
+    grid-area: cat;
+    justify-self: center;
+    width: 30px;
+    height: 20px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    color: #fff;
+}
+
+.mov-categoria.fisica { background: linear-gradient(135deg, #E8501E, #F6A623); }
+.mov-categoria.especial { background: linear-gradient(135deg, #3B5FC9, #7C9BE8); }
+.mov-categoria.estado { background: linear-gradient(135deg, #7A7F8C, #B3B8C4); }
+
+/* Tipo en un rectángulo de color */
+.mov-tipo {
+    grid-area: tipo;
+    background: var(--color-tipo);
+    color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+/* Potencia, precisión, PP y objetivos: título pequeño encima del número */
+.mov-dato {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.mov-dato small {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+}
+
+.mov-dato:nth-of-type(4) { grid-area: pot; }
+.mov-dato:nth-of-type(5) { grid-area: prec; }
+.mov-dato:nth-of-type(6) { grid-area: pp; }
+.mov-dato:nth-of-type(7) { grid-area: obj; }
+
+.mov-descripcion {
+    grid-area: desc;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--texto-suave);
+}
+
+/* Panel mediano: 2 líneas -> datos / descripción */
+@container (min-width: 520px) {
+    .opcion.movimiento {
+        grid-template-columns: minmax(0, 1fr) 30px 84px 40px 44px 30px 50px;
+        grid-template-areas:
+            "nombre cat  tipo pot  prec pp   obj"
+            "desc   desc desc desc desc desc desc";
+    }
+}
+
+/* Panel ancho: la descripción va en la misma línea, a la derecha */
+@container (min-width: 760px) {
+    .opcion.movimiento {
+        grid-template-columns: 150px 30px 90px 40px 44px 30px 46px minmax(0, 1fr);
+        grid-template-areas: "nombre cat tipo pot prec pp obj desc";
+    }
+
+    .mov-descripcion { font-size: 13px; color: var(--texto); }
+}
+
 /* Tira de 6 Pokémon: solo en el móvil */
 .tira-equipo { display: none; }
 
