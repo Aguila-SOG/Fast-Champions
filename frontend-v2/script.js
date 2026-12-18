@@ -137,6 +137,11 @@ const MAX_EQUIPO = 6;
 let equipo = [null, null, null, null, null, null];
 let huecoSeleccionado = null; // el hueco donde irá el próximo Pokémon que elijas
 
+/* Lo que se está eligiendo en el panel de la derecha.
+   null = Pokémon (lo normal). Si no, por ejemplo:
+   { tipo: "objeto", indice: 2 } o { tipo: "ataque", indice: 0, ataque: 3 } */
+let seleccion = null;
+
 
 /* =========================================================
    2. MODO CLARO / OSCURO
@@ -285,19 +290,23 @@ function anadirAlEquipo(nombre) {
 
     equipo[indice] = crearHueco(buscarPokemon(nombre));
     huecoSeleccionado = null;
+    seleccion = null;
     actualizarTodo();
 }
 
 function quitarDelEquipo(indice) {
     equipo[indice] = null;
     if (huecoSeleccionado === indice) huecoSeleccionado = null;
+    if (seleccion && seleccion.indice === indice) seleccion = null;
     actualizarTodo();
 }
 
 // Pulsar en la imagen de una fila: la selecciona para cambiar ese Pokémon
 function seleccionarHueco(indice) {
     huecoSeleccionado = huecoSeleccionado === indice ? null : indice;
+    seleccion = null;        // el panel de la derecha vuelve a mostrar Pokémon
     pintarFilas();
+    pintarPanel();
 
     if (huecoSeleccionado !== null) {
         mostrarMensaje("Elige un Pokémon a la derecha para ponerlo en el hueco " + (indice + 1) + ".");
@@ -332,33 +341,37 @@ function crearFila(hueco, indice) {
     const pokemon = buscarPokemon(hueco.nombre);
     fila.style.setProperty("--color-tipo", colorDe(pokemon));
 
-    // Opciones de los desplegables y listas de autocompletado (<datalist>)
-    const opcionesHabilidad = pokemon.habilidades
-        .map(h => `<option ${h === hueco.habilidad ? "selected" : ""}>${h}</option>`).join("");
-    const opcionesNaturaleza = Object.keys(NATURALEZAS)
-        .map(n => `<option ${n === hueco.naturaleza ? "selected" : ""}>${n}</option>`).join("");
-    const listaAtaques = [...new Set([...pokemon.ataques, ...ATAQUES_COMUNES])]
-        .map(a => `<option value="${a}">`).join("");
-    const listaObjetos = OBJETOS.map(o => `<option value="${o}">`).join("");
+    // ¿Está este campo elegido ahora en el panel de la derecha? (para resaltarlo)
+    function activo(tipo, ataque) {
+        return seleccion && seleccion.indice === indice && seleccion.tipo === tipo &&
+            (ataque === undefined || seleccion.ataque === ataque) ? "activo" : "";
+    }
 
     // Etiquetas de tipo rectangulares (sin icono)
     const etiquetasTipo = pokemon.tipos
         .map(tipo => `<span class="etiqueta-tipo" style="--color-tipo:${COLORES_TIPO[tipo]}">${tipo}</span>`)
         .join("");
 
-    const inputsAtaques = hueco.ataques
-        .map((ataque, i) => `<input class="campo-ataque" list="ataques-${indice}" value="${ataque}" data-ataque="${i}" aria-label="Ataque ${i + 1}">`)
+    // Los 4 movimientos son botones: al pulsarlos, el panel muestra movimientos
+    const botonesAtaques = hueco.ataques
+        .map((ataque, i) => `<button class="boton-ataque ${activo("ataque", i)}" type="button" data-elegir="ataque" data-ataque="${i}">${ataque || "&nbsp;"}</button>`)
         .join("");
 
-    // Una línea por estadística: nombre | valor real | barra de EVs | EVs
-    const filasStats = NOMBRES_STATS.map((stat, i) => `
-        <div class="stat-fila" data-stat="${i}">
-            <span class="stat-nombre">${stat}</span>
-            <span class="stat-valor"></span>
-            <div class="stat-barra"><div></div></div>
-            <input class="stat-ev" type="number" min="0" max="${MAX_EV_STAT}" step="1" value="${hueco.evs[i]}" data-ev="${i}" aria-label="EVs de ${stat}">
-        </div>
-    `).join("");
+    // Una línea por estadística: nombre | valor real | 32 casillas | EVs
+    const filasStats = NOMBRES_STATS.map((stat, i) => {
+        let casillas = "";
+        for (let c = 1; c <= MAX_EV_STAT; c++) {
+            casillas += `<button class="casilla" type="button" data-casilla="${c}" aria-label="${stat}: ${c} EVs"></button>`;
+        }
+        return `
+            <div class="stat-fila" data-stat="${i}">
+                <span class="stat-nombre">${stat}</span>
+                <span class="stat-valor"></span>
+                <div class="stat-casillas">${casillas}</div>
+                <span class="stat-ev"></span>
+            </div>
+        `;
+    }).join("");
 
     fila.innerHTML = `
         <!-- Cabecera: nombre, tipos y nivel -->
@@ -369,43 +382,36 @@ function crearFila(hueco, indice) {
             <button class="boton-quitar" type="button" title="Quitar del equipo">×</button>
         </header>
 
-        <!-- Imagen (pulsa para cambiar este Pokémon) -->
+        <!-- Imagen (pulsa para cambiar este Pokémon) con el icono del objeto -->
         <button class="fila-imagen" type="button" title="Pulsa para cambiar este Pokémon">
             <span class="imagen-letra">${pokemon.nombre[0]}</span>
+            <span class="objeto-icono">${hueco.objeto ? hueco.objeto[0] : "?"}</span>
         </button>
 
-        <!-- Habilidad, objeto y naturaleza -->
+        <!-- Habilidad, objeto y naturaleza: al pulsar, el panel de la derecha muestra las opciones -->
         <div class="fila-info">
-            <span class="ficha-etiqueta amarilla">Habilidad</span>
-            <select class="campo" data-campo="habilidad">${opcionesHabilidad}</select>
-
-            <span class="ficha-etiqueta azul">Objeto</span>
-            <div class="objeto">
-                <span class="objeto-icono">${hueco.objeto ? hueco.objeto[0] : "?"}</span>
-                <input class="campo" list="objetos-${indice}" value="${hueco.objeto}" data-campo="objeto" aria-label="Objeto">
-            </div>
-            <datalist id="objetos-${indice}">${listaObjetos}</datalist>
-
-            <div class="naturaleza">
-                <select class="campo" data-campo="naturaleza" aria-label="Naturaleza">${opcionesNaturaleza}</select>
-                <span class="naturaleza-efecto"></span>
-            </div>
+            <button class="campo-ficha ${activo("habilidad")}" type="button" data-elegir="habilidad">
+                <span class="campo-etiqueta roja">Habilidad</span>
+                <span class="campo-valor">${hueco.habilidad}</span>
+            </button>
+            <button class="campo-ficha ${activo("objeto")}" type="button" data-elegir="objeto">
+                <span class="campo-etiqueta amarilla">Objeto</span>
+                <span class="campo-valor">${hueco.objeto || "Sin objeto"}</span>
+            </button>
+            <button class="campo-ficha ${activo("naturaleza")}" type="button" data-elegir="naturaleza">
+                <span class="campo-etiqueta verde">Naturaleza</span>
+                <span class="campo-valor">${hueco.naturaleza}</span>
+            </button>
         </div>
 
         <!-- Tabla de estadísticas -->
-        <div class="fila-stats">
-            ${filasStats}
-            <div class="stats-total"></div>
-        </div>
+        <div class="fila-stats">${filasStats}</div>
 
         <!-- Movimientos -->
-        <div class="fila-ataques">
-            ${inputsAtaques}
-            <datalist id="ataques-${indice}">${listaAtaques}</datalist>
-        </div>
+        <div class="fila-ataques">${botonesAtaques}</div>
     `;
 
-    // Rellena los valores, las barras y la naturaleza (se llama al principio y en cada cambio)
+    // Pinta los valores, las casillas llenas y los EVs (al principio y en cada cambio)
     function actualizarStats() {
         const efecto = NATURALEZAS[hueco.naturaleza] || {};
 
@@ -415,51 +421,49 @@ function crearFila(hueco, indice) {
             valor.textContent = calcularStat(pokemon.base[i], hueco.evs[i], i, hueco.naturaleza);
             // Rojo si la naturaleza la sube, azul si la baja
             valor.className = "stat-valor" + (efecto.sube === i ? " sube" : "") + (efecto.baja === i ? " baja" : "");
-            linea.querySelector(".stat-barra div").style.width = (hueco.evs[i] / MAX_EV_STAT * 100) + "%";
+
+            linea.querySelectorAll(".casilla").forEach(casilla => {
+                casilla.classList.toggle("llena", Number(casilla.dataset.casilla) <= hueco.evs[i]);
+            });
+            linea.querySelector(".stat-ev").textContent = hueco.evs[i];
         });
-
-        fila.querySelector(".naturaleza-efecto").innerHTML = efecto.sube
-            ? `<span class="rojo">+${NOMBRES_STATS[efecto.sube]}</span> | <span class="azul-texto">-${NOMBRES_STATS[efecto.baja]}</span>`
-            : "Neutra";
-
-        const total = hueco.evs.reduce((suma, ev) => suma + ev, 0);
-        fila.querySelector(".stats-total").textContent = `EV ${total} / ${MAX_EV_TOTAL}`;
     }
 
     actualizarStats();
 
-    // --- Eventos de la fila ---
+    // --- Eventos de la ficha ---
     fila.querySelector(".fila-imagen").addEventListener("click", () => seleccionarHueco(indice));
     fila.querySelector(".boton-quitar").addEventListener("click", () => quitarDelEquipo(indice));
 
-    // Guardamos lo que el usuario cambia en los campos
-    fila.querySelectorAll("[data-campo]").forEach(campo => {
-        campo.addEventListener("change", () => {
-            hueco[campo.dataset.campo] = campo.value;
-            if (campo.dataset.campo === "objeto") {
-                fila.querySelector(".objeto-icono").textContent = campo.value ? campo.value[0] : "?";
-            }
-            if (campo.dataset.campo === "naturaleza") actualizarStats();
+    // Habilidad, objeto, naturaleza y movimientos: cambian el panel de la derecha
+    fila.querySelectorAll("[data-elegir]").forEach(boton => {
+        boton.addEventListener("click", () => {
+            const ataque = boton.dataset.ataque !== undefined ? Number(boton.dataset.ataque) : undefined;
+            elegirEnPanel(boton.dataset.elegir, indice, ataque);
         });
     });
 
-    fila.querySelectorAll("[data-ataque]").forEach(campo => {
-        campo.addEventListener("change", () => {
-            hueco.ataques[campo.dataset.ataque] = campo.value;
-        });
-    });
+    // Casillas de EVs: pulsar la casilla 10 pone 10 EVs.
+    // Si pulsas la última casilla llena, se quita (así puedes bajar hasta 0).
+    fila.querySelectorAll(".stat-fila").forEach(linea => {
+        const i = Number(linea.dataset.stat);
 
-    fila.querySelectorAll("[data-ev]").forEach(campo => {
-        campo.addEventListener("change", () => {
-            // Lo que ya está repartido en las OTRAS estadísticas
-            const usadosEnOtras = hueco.evs.reduce((suma, ev) => suma + ev, 0) - hueco.evs[campo.dataset.ev];
-            const quedan = MAX_EV_TOTAL - usadosEnOtras;
+        linea.querySelectorAll(".casilla").forEach(casilla => {
+            casilla.addEventListener("click", () => {
+                let valor = Number(casilla.dataset.casilla);
+                if (valor === hueco.evs[i]) valor--;
 
-            // Limitamos el valor: entre 0, el máximo por estadística (32) y lo que queda hasta 66
-            const valor = Math.max(0, Math.min(MAX_EV_STAT, quedan, Number(campo.value) || 0));
-            campo.value = valor;
-            hueco.evs[campo.dataset.ev] = valor;
-            actualizarStats();
+                // No se puede pasar de 66 entre todas las estadísticas
+                const usadosEnOtras = hueco.evs.reduce((suma, ev) => suma + ev, 0) - hueco.evs[i];
+                const quedan = MAX_EV_TOTAL - usadosEnOtras;
+                if (valor > quedan) {
+                    valor = quedan;
+                    mostrarMensaje(`Solo quedan ${quedan} EVs: el máximo es ${MAX_EV_TOTAL} en total.`);
+                }
+
+                hueco.evs[i] = valor;
+                actualizarStats();
+            });
         });
     });
 
@@ -490,6 +494,139 @@ function pintarTira() {
         });
     });
 }
+
+
+/* =========================================================
+   5b. PANEL DE OPCIONES
+   Al pulsar habilidad, objeto, naturaleza o un movimiento de una ficha,
+   el panel de la derecha deja de mostrar Pokémon y muestra esas opciones.
+   ========================================================= */
+const panelPokemon = document.getElementById("panelPokemon");
+const panelOpciones = document.getElementById("panelOpciones");
+const tituloPanel = document.getElementById("tituloPanel");
+const listaOpciones = document.getElementById("listaOpciones");
+const buscadorOpciones = document.getElementById("buscadorOpciones");
+const ayudaOpciones = document.getElementById("ayudaOpciones");
+
+function elegirEnPanel(tipo, indice, ataque) {
+    seleccion = { tipo, indice, ataque };
+    huecoSeleccionado = null;
+    buscadorOpciones.value = "";
+    pintarFilas();   // para resaltar el campo pulsado
+    pintarPanel();
+
+    // En el móvil el panel está debajo: bajamos hasta él
+    if (window.matchMedia("(max-width: 800px)").matches) {
+        document.getElementById("columnaElegir").scrollIntoView({ behavior: "smooth" });
+    }
+}
+
+function volverAPokemon() {
+    seleccion = null;
+    pintarFilas();
+    pintarPanel();
+}
+
+// Devuelve la lista de opciones según lo que se está eligiendo.
+// Cada opción: { valor, texto, detalle, recomendada }
+function opcionesDe(tipo, hueco, pokemon) {
+    if (tipo === "habilidad") {
+        return pokemon.habilidades.map(h => ({
+            valor: h, texto: h, recomendada: h === pokemon.habilidad
+        }));
+    }
+    if (tipo === "objeto") {
+        return OBJETOS.map(o => ({
+            valor: o, texto: o, icono: o[0], recomendada: o === pokemon.objeto
+        }));
+    }
+    if (tipo === "naturaleza") {
+        return Object.keys(NATURALEZAS).map(n => {
+            const efecto = NATURALEZAS[n];
+            return {
+                valor: n,
+                texto: n,
+                detalle: efecto.sube
+                    ? `<span class="rojo">+${NOMBRES_STATS[efecto.sube]}</span> <span class="azul-texto">-${NOMBRES_STATS[efecto.baja]}</span>`
+                    : "Neutra",
+                recomendada: n === pokemon.naturaleza
+            };
+        });
+    }
+    // Movimientos
+    return [...new Set([...pokemon.ataques, ...ATAQUES_COMUNES])].map(a => ({
+        valor: a,
+        texto: a,
+        recomendada: pokemon.ataques.includes(a),
+        // Si ya lo tiene en otro hueco de movimiento, lo marcamos
+        detalle: hueco.ataques.includes(a) ? "Ya lo tiene" : ""
+    }));
+}
+
+const TITULOS_PANEL = {
+    habilidad: "Elige la habilidad",
+    objeto: "Elige el objeto",
+    naturaleza: "Elige la naturaleza",
+    ataque: "Elige el movimiento"
+};
+
+function pintarPanel() {
+    // Modo Pokémon (lo normal)
+    if (seleccion === null) {
+        panelPokemon.hidden = false;
+        panelOpciones.hidden = true;
+        tituloPanel.textContent = "Elige tus Pokémon";
+        return;
+    }
+
+    const hueco = equipo[seleccion.indice];
+    const pokemon = buscarPokemon(hueco.nombre);
+
+    panelPokemon.hidden = true;
+    panelOpciones.hidden = false;
+    tituloPanel.textContent = TITULOS_PANEL[seleccion.tipo];
+    ayudaOpciones.textContent = seleccion.tipo === "ataque"
+        ? `${pokemon.nombre} · movimiento ${seleccion.ataque + 1}. Las marcadas con ★ son las más usadas.`
+        : `${pokemon.nombre}. La marcada con ★ es la más usada.`;
+
+    // Valor que tiene ahora (para marcarlo)
+    const actual = seleccion.tipo === "ataque" ? hueco.ataques[seleccion.ataque] : hueco[seleccion.tipo];
+    const texto = buscadorOpciones.value.toLowerCase();
+
+    const opciones = opcionesDe(seleccion.tipo, hueco, pokemon)
+        .filter(op => op.texto.toLowerCase().includes(texto))
+        // Primero las recomendadas
+        .sort((a, b) => Number(b.recomendada) - Number(a.recomendada));
+
+    listaOpciones.innerHTML = opciones.map(op => `
+        <button class="opcion ${op.valor === actual ? "actual" : ""}" type="button" data-valor="${op.valor}">
+            ${op.icono ? `<span class="objeto-icono">${op.icono}</span>` : ""}
+            <span class="opcion-texto">${op.texto}</span>
+            ${op.detalle ? `<span class="opcion-detalle">${op.detalle}</span>` : ""}
+            ${op.recomendada ? `<span class="opcion-estrella" title="Más usada">★</span>` : ""}
+        </button>
+    `).join("") || `<p class="texto-suave">No hay resultados.</p>`;
+
+    listaOpciones.querySelectorAll(".opcion").forEach(boton => {
+        boton.addEventListener("click", () => aplicarOpcion(boton.dataset.valor));
+    });
+}
+
+// Guarda la opción elegida en la ficha y vuelve al panel de Pokémon
+function aplicarOpcion(valor) {
+    const hueco = equipo[seleccion.indice];
+
+    if (seleccion.tipo === "ataque") {
+        hueco.ataques[seleccion.ataque] = valor;
+    } else {
+        hueco[seleccion.tipo] = valor;
+    }
+
+    volverAPokemon();
+}
+
+document.getElementById("botonVolver").addEventListener("click", volverAPokemon);
+buscadorOpciones.addEventListener("input", pintarPanel);
 
 
 /* =========================================================
@@ -684,6 +821,7 @@ function pintarSugerencias() {
 // Vuelve a pintar todo lo que depende del equipo
 function actualizarTodo() {
     pintarFilas();
+    pintarPanel();
     pintarRecomendados();
     pintarTodo();
     pintarDebilidades();

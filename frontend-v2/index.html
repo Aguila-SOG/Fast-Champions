@@ -119,14 +119,30 @@
                         <div id="filasEquipo"></div>
                     </div>
 
-                    <!-- ===== DERECHA: ELEGIR POKÉMON ===== -->
+                    <!-- ===== DERECHA: PANEL DE OPCIONES =====
+                         Cambia según lo que pulses en una ficha:
+                         Pokémon, habilidad, objeto, naturaleza o movimiento. -->
                     <div class="columna-elegir" id="columnaElegir">
                         <div class="cabecera-elegir">
-                            <h2>Elige tus Pokémon</h2>
+                            <h2 id="tituloPanel">Elige tus Pokémon</h2>
                             <button class="boton-hamburguesa" id="botonMenuEquipo" type="button" aria-label="Abrir menú">☰</button>
                         </div>
 
                         <p class="mensaje-equipo" id="mensajeEquipo"></p>
+
+                        <!-- Panel de opciones (habilidad, objeto, naturaleza o movimiento).
+                             Está oculto ("hidden") hasta que pulsas uno de esos campos. -->
+                        <div id="panelOpciones" hidden>
+                            <div class="opciones-barra">
+                                <button class="boton-volver" id="botonVolver" type="button">← Volver a Pokémon</button>
+                                <input class="buscador" id="buscadorOpciones" type="search" placeholder="Buscar…">
+                            </div>
+                            <p class="texto-suave" id="ayudaOpciones"></p>
+                            <div class="lista-opciones" id="listaOpciones"></div>
+                        </div>
+
+                        <!-- Panel de Pokémon (el que se ve por defecto) -->
+                        <div id="panelPokemon">
 
                         <!-- Debilidades: se rellena desde script.js.
                              <details> es una caja desplegable de HTML: al pulsar
@@ -154,6 +170,7 @@
                             <input class="buscador" id="buscador" type="search" placeholder="Buscar Pokémon…">
                         </div>
                         <div class="rejilla-elegir" id="rejillaTodo"></div>
+                        </div>
                     </div>
                 </div>
             </section>

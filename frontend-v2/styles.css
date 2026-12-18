@@ -495,53 +495,74 @@ button {
 
 .fila-imagen:hover .imagen-letra { transform: scale(1.03); }
 
-/* --- Habilidad, objeto y naturaleza --- */
+/* --- Habilidad, objeto y naturaleza ---
+   Cada campo es un botón: etiqueta de color + recuadro negro con el valor.
+   Al pulsarlo, el panel de la derecha muestra las opciones. */
 .fila-info {
     grid-area: info;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 3px;
+    gap: 5px;
     min-width: 0;
 }
 
-/* Franja de color con el nombre del campo (amarilla o azul) */
-.ficha-etiqueta {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 1px 8px;
-    border-radius: 3px;
+.campo-ficha {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    gap: 6px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: none;
+    min-height: 26px;
 }
 
-.ficha-etiqueta.amarilla { background: var(--amarillo); color: #12141A; }
-.ficha-etiqueta.azul { background: var(--azul); color: #fff; }
+.campo-ficha:hover .campo-valor { outline: 2px solid var(--azul); }
+.campo-ficha.activo { border-color: var(--amarillo); }
 
-.campo {
-    width: 100%;
-    padding: 4px 8px;
-    border-radius: 7px;
-    border: 1px solid var(--borde);
-    background: var(--superficie-2);
-    color: var(--texto);
-    font: inherit;
-    font-size: 13px;
+.campo-etiqueta,
+.campo-valor {
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 14px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.campo-etiqueta { font-weight: 600; }
+.campo-etiqueta.roja { background: #F03E3E; color: #fff; }
+.campo-etiqueta.amarilla { background: var(--amarillo); color: #12141A; }
+.campo-etiqueta.verde { background: #6BD24F; color: #12141A; }
+
+.campo-valor {
+    background: #000;
+    color: #fff;
     font-weight: 600;
 }
 
-.campo:focus { outline: 2px solid var(--azul); border-color: transparent; }
+/* Icono del objeto: esquina inferior derecha de la imagen */
+.fila-imagen { position: relative; }
 
-.objeto {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.fila-imagen .objeto-icono {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
 }
+
+.vacia .fila-imagen .objeto-icono { display: none; }
 
 .objeto-icono {
     flex-shrink: 0;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border-radius: 7px;
     background: var(--amarillo);
+    border: 2px solid #B88700;
     color: #12141A;
     font-weight: 800;
     font-size: 12px;
@@ -549,23 +570,6 @@ button {
     place-items: center;
 }
 
-/* Caja de la naturaleza con su efecto (+Vel | -Ata) */
-.naturaleza {
-    border: 1px solid var(--borde);
-    border-radius: 9px;
-    padding: 3px 6px;
-    text-align: center;
-    margin-top: 2px;
-}
-
-.naturaleza .campo {
-    border: none;
-    background: transparent;
-    text-align: center;
-    padding: 1px;
-}
-
-.naturaleza-efecto { font-size: 11px; font-weight: 700; color: var(--texto-suave); }
 .azul-texto { color: var(--azul); }
 
 /* --- Estadísticas --- */
@@ -577,16 +581,16 @@ button {
     display: flex;
     flex-direction: column;
     font-size: 13px;
+    padding: 2px 0;
 }
 
 .stat-fila {
     flex: 1;
     display: grid;
-    grid-template-columns: 38px 40px 1fr 44px;
+    grid-template-columns: 36px 36px 1fr 24px;
     align-items: center;
     gap: 6px;
     padding: 1px 8px;
-    border-bottom: 1px solid var(--borde);
     min-height: 0;
 }
 
@@ -595,50 +599,37 @@ button {
 .stat-valor.sube { color: var(--rojo); }
 .stat-valor.baja { color: var(--azul); }
 
-/* Barra de EVs dividida en 8 casillas (cada casilla = 4 puntos) */
-.stat-barra {
+/* 32 casillas pulsables: cada una es 1 EV */
+.stat-casillas {
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
     height: 70%;
-    min-height: 8px;
+    min-height: 10px;
     max-height: 18px;
-    background: var(--superficie-2);
     border: 1px solid var(--borde);
-    position: relative;
-    overflow: hidden;
+    background: var(--superficie-2);
 }
 
-.stat-barra div {
-    height: 100%;
-    background: var(--amarillo);
+.casilla {
+    border: none;
+    border-right: 1px solid var(--borde);
+    background: transparent;
+    padding: 0;
+    min-width: 0;
 }
 
-/* Las líneas de separación de las casillas se dibujan encima */
-.stat-barra::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), var(--borde) calc(12.5% - 1px) 12.5%);
-}
+.casilla:last-child { border-right: none; }
+.casilla.llena { background: var(--amarillo); border-right-color: #E0AC00; }
+.casilla:hover { background: var(--azul-suave); }
+.casilla.llena:hover { background: #FFD84D; }
 
 .stat-ev {
-    width: 100%;
-    padding: 1px 4px;
-    border-radius: 5px;
-    border: 1px solid var(--borde);
-    background: var(--superficie);
-    color: var(--azul);
-    font: inherit;
-    font-weight: 700;
-    text-align: center;
-}
-
-.stats-total {
     text-align: right;
-    font-size: 11px;
-    color: var(--texto-suave);
-    padding: 2px 8px;
+    color: var(--azul);
+    font-weight: 700;
 }
 
-/* --- Movimientos --- */
+/* --- Movimientos: botones que abren la lista de movimientos --- */
 .fila-ataques {
     grid-area: ataques;
     display: flex;
@@ -647,7 +638,7 @@ button {
     gap: 6px;
 }
 
-.campo-ataque {
+.boton-ataque {
     flex: 1;
     width: 100%;
     min-height: 26px;
@@ -659,9 +650,14 @@ button {
     font: inherit;
     font-size: 14px;
     font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.campo-ataque:focus { outline: 2px solid var(--amarillo); }
+.boton-ataque:hover { border-color: var(--amarillo); }
+.boton-ataque.activo { border-color: var(--amarillo); box-shadow: 0 0 0 2px var(--amarillo); }
 
 /* --- Hueco vacío --- */
 .fila-pokemon.vacia {
@@ -878,6 +874,54 @@ button {
 }
 
 .desplegable[open] .resumen-aviso { display: none; }
+
+/* ---------- Panel de opciones (habilidad, objeto, naturaleza, movimiento) ---------- */
+.opciones-barra {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.boton-volver {
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--borde);
+    background: var(--superficie-2);
+    color: var(--texto);
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.boton-volver:hover { border-color: var(--azul); }
+
+.lista-opciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.opcion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 2px solid var(--borde);
+    background: var(--superficie);
+    color: var(--texto);
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.opcion:hover { border-color: var(--azul); }
+.opcion.actual { border-color: var(--amarillo); background: var(--amarillo-suave); }
+
+.opcion-texto { flex: 1; }
+.opcion-detalle { font-size: 12px; font-weight: 700; color: var(--texto-suave); }
+.opcion-estrella { color: var(--amarillo); font-size: 16px; }
 
 /* Tira de 6 Pokémon: solo en el móvil */
 .tira-equipo { display: none; }
@@ -1147,7 +1191,7 @@ button {
 
     /* Siempre en una sola línea: imagen | info | stats | movimientos */
     .fila-pokemon {
-        grid-template-columns: 84px minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+        grid-template-columns: 84px minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 0.85fr);
         grid-template-areas:
             "cabecera cabecera cabecera cabecera"
             "imagen   info     stats    ataques";
@@ -1166,27 +1210,15 @@ button {
 
     .imagen-letra { min-height: 0; font-size: 30px; }
     .vacia .imagen-letra { min-height: 0; }
+    .fila-imagen .objeto-icono { width: 20px; height: 20px; font-size: 10px; }
 
-    .fila-info { gap: 1px; min-height: 0; }
-    .ficha-etiqueta { font-size: 10px; padding: 0 6px; line-height: 1.3; }
-    .campo { padding: 0 6px; font-size: 12px; height: 20px; }
-    .objeto-icono { width: 18px; height: 18px; font-size: 10px; border-radius: 5px; }
+    .fila-info { gap: 3px; min-height: 0; }
+    .campo-ficha { min-height: 0; border-width: 1px; grid-template-columns: 74px 1fr; gap: 4px; }
+    .campo-etiqueta, .campo-valor { font-size: 12px; padding: 0 4px; border-radius: 8px; }
+    .campo-etiqueta { font-size: 11px; }
 
-    /* La naturaleza y su efecto van en una sola línea */
-    .naturaleza {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 0 4px;
-        margin-top: 1px;
-    }
-    .naturaleza .campo { flex: 1; min-width: 0; text-align: left; height: 18px; }
-    .naturaleza-efecto { font-size: 10px; white-space: nowrap; }
+    .fila-stats { font-size: 11px; padding: 1px 0; }
+    .stat-fila { grid-template-columns: 30px 30px 1fr 20px; padding: 0 6px; gap: 5px; }
 
-    .fila-stats { font-size: 11px; }
-    .stat-fila { grid-template-columns: 30px 30px 1fr 38px; padding: 0 6px; gap: 5px; }
-    .stat-ev { padding: 0 2px; font-size: 11px; }
-    .stats-total { display: none; }   /* no cabe; el límite de 66 sigue funcionando */
-
-    .campo-ataque { min-height: 0; font-size: 12px; padding: 0 10px; border-width: 1.5px; }
+    .boton-ataque { min-height: 0; font-size: 12px; padding: 0 10px; border-width: 1.5px; }
 }
