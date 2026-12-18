@@ -58,22 +58,22 @@ const TABLA_TIPOS = {
    - habilidad, objeto y ataques: lo que más se usa.
    - base: estadísticas base [PS, Ataque, Defensa, At. Esp., Def. Esp., Velocidad].
    - habilidades: todas las que puede tener.
-   - evs: el reparto de EVs más usado (mismo orden que "base"). */
+   - evs: el reparto de EVs más usado (mismo orden que "base"), con el sistema de Champions. */
 const POKEMON = [
-    { nombre: "Dragapult", tipos: ["Dragón", "Fantasma"], habilidad: "Cuerpo Maldito", objeto: "Banda Focus", ataques: ["Dragodardos", "Bola Sombra", "Rayo", "Ida y Vuelta"], base: [88,120,75,100,75,142], habilidades: ["Cuerpo Maldito","Allanamiento","Cuerpo Puro"], evs: [0,252,0,0,4,252] },
-    { nombre: "Kingambit", tipos: ["Siniestro", "Acero"], habilidad: "General Supremo", objeto: "Restos", ataques: ["Golpe Bajo", "Cabeza de Hierro", "Danza Espada", "Tajo Umbrío"], base: [100,135,120,60,85,50], habilidades: ["General Supremo","Competitivo","Presión"], evs: [252,252,0,0,4,0] },
-    { nombre: "Volcarona", tipos: ["Bicho", "Fuego"], habilidad: "Cuerpo Llama", objeto: "Gafas Elegidas", ataques: ["Danza Aleteo", "Llamarada", "Zumbido", "Gigadrenado"], base: [85,60,65,135,105,100], habilidades: ["Cuerpo Llama","Llama"], evs: [0,0,0,252,4,252] },
-    { nombre: "Pelipper", tipos: ["Agua", "Volador"], habilidad: "Llovizna", objeto: "Roca Lluvia", ataques: ["Escaldar", "Vendaval", "Ida y Vuelta", "Respiro"], base: [60,50,100,95,70,65], habilidades: ["Llovizna","Vista Lince","Agua Llovida"], evs: [252,0,252,0,4,0] },
-    { nombre: "Garchomp", tipos: ["Dragón", "Tierra"], habilidad: "Piel Tosca", objeto: "Pañuelo Elegido", ataques: ["Terremoto", "Enfado", "Roca Afilada", "Danza Espada"], base: [108,130,95,80,85,102], habilidades: ["Piel Tosca","Velo Arena"], evs: [0,252,0,0,4,252] },
-    { nombre: "Dragonite", tipos: ["Dragón", "Volador"], habilidad: "Compensación", objeto: "Cinta Elegida", ataques: ["Velocidad Extrema", "Enfado", "Terremoto", "Puño Fuego"], base: [91,134,95,100,100,80], habilidades: ["Compensación","Foco Interno"], evs: [252,252,0,0,4,0] },
-    { nombre: "Mimikyu", tipos: ["Fantasma", "Hada"], habilidad: "Disfraz", objeto: "Vidasfera", ataques: ["Garra Umbría", "Carantoña", "Sombra Vil", "Danza Espada"], base: [55,90,80,50,105,96], habilidades: ["Disfraz"], evs: [0,252,0,0,4,252] },
-    { nombre: "Gholdengo", tipos: ["Acero", "Fantasma"], habilidad: "Cuerpo Áureo", objeto: "Gafas Elegidas", ataques: ["Fuerza Lingote", "Bola Sombra", "Truco", "Maquinación"], base: [87,60,95,133,91,84], habilidades: ["Cuerpo Áureo"], evs: [0,0,0,252,4,252] },
-    { nombre: "Incineroar", tipos: ["Fuego", "Siniestro"], habilidad: "Intimidación", objeto: "Baya Zidra", ataques: ["Sorpresa", "Envite Ígneo", "Amago", "Vuelta U"], base: [95,115,90,80,90,60], habilidades: ["Intimidación","Mar Llamas"], evs: [252,4,0,0,252,0] },
-    { nombre: "Amoonguss", tipos: ["Planta", "Veneno"], habilidad: "Regeneración", objeto: "Chaleco Asalto", ataques: ["Espora", "Polvo Ira", "Gigadrenado", "Protección"], base: [114,85,70,85,80,30], habilidades: ["Regeneración","Efecto Espora"], evs: [252,0,252,0,4,0] },
-    { nombre: "Tyranitar", tipos: ["Roca", "Siniestro"], habilidad: "Chorro Arena", objeto: "Restos", ataques: ["Avalancha", "Triturar", "Terremoto", "Danza Dragón"], base: [100,134,110,95,100,61], habilidades: ["Chorro Arena","Nerviosismo"], evs: [252,252,0,0,4,0] },
-    { nombre: "Excadrill", tipos: ["Tierra", "Acero"], habilidad: "Ímpetu Arena", objeto: "Vidasfera", ataques: ["Terremoto", "Cabeza de Hierro", "Avalancha", "Danza Espada"], base: [110,135,60,50,65,88], habilidades: ["Ímpetu Arena","Poder Arena","Rompemoldes"], evs: [0,252,0,0,4,252] },
-    { nombre: "Sylveon", tipos: ["Hada"], habilidad: "Piel Feérica", objeto: "Cinta Elegida", ataques: ["Vozarrón", "Fuerza Lunar", "Deseo", "Protección"], base: [95,65,65,110,130,60], habilidades: ["Piel Feérica","Gran Encanto"], evs: [252,0,0,252,4,0] },
-    { nombre: "Corviknight", tipos: ["Volador", "Acero"], habilidad: "Espejo Espina", objeto: "Restos", ataques: ["Pico Taladro", "Respiro", "Despejar", "Ida y Vuelta"], base: [98,87,105,53,85,67], habilidades: ["Espejo Espina","Presión","Nerviosismo"], evs: [252,0,252,0,4,0] }
+    { nombre: "Dragapult", tipos: ["Dragón", "Fantasma"], habilidad: "Cuerpo Maldito", objeto: "Banda Focus", ataques: ["Dragodardos", "Bola Sombra", "Rayo", "Ida y Vuelta"], base: [88,120,75,100,75,142], habilidades: ["Cuerpo Maldito","Allanamiento","Cuerpo Puro"], evs: [0,32,0,0,2,32] },
+    { nombre: "Kingambit", tipos: ["Siniestro", "Acero"], habilidad: "General Supremo", objeto: "Restos", ataques: ["Golpe Bajo", "Cabeza de Hierro", "Danza Espada", "Tajo Umbrío"], base: [100,135,120,60,85,50], habilidades: ["General Supremo","Competitivo","Presión"], evs: [32,32,0,0,2,0] },
+    { nombre: "Volcarona", tipos: ["Bicho", "Fuego"], habilidad: "Cuerpo Llama", objeto: "Gafas Elegidas", ataques: ["Danza Aleteo", "Llamarada", "Zumbido", "Gigadrenado"], base: [85,60,65,135,105,100], habilidades: ["Cuerpo Llama","Llama"], evs: [0,0,0,32,2,32] },
+    { nombre: "Pelipper", tipos: ["Agua", "Volador"], habilidad: "Llovizna", objeto: "Roca Lluvia", ataques: ["Escaldar", "Vendaval", "Ida y Vuelta", "Respiro"], base: [60,50,100,95,70,65], habilidades: ["Llovizna","Vista Lince","Agua Llovida"], evs: [32,0,32,0,2,0] },
+    { nombre: "Garchomp", tipos: ["Dragón", "Tierra"], habilidad: "Piel Tosca", objeto: "Pañuelo Elegido", ataques: ["Terremoto", "Enfado", "Roca Afilada", "Danza Espada"], base: [108,130,95,80,85,102], habilidades: ["Piel Tosca","Velo Arena"], evs: [0,32,0,0,2,32] },
+    { nombre: "Dragonite", tipos: ["Dragón", "Volador"], habilidad: "Compensación", objeto: "Cinta Elegida", ataques: ["Velocidad Extrema", "Enfado", "Terremoto", "Puño Fuego"], base: [91,134,95,100,100,80], habilidades: ["Compensación","Foco Interno"], evs: [32,32,0,0,2,0] },
+    { nombre: "Mimikyu", tipos: ["Fantasma", "Hada"], habilidad: "Disfraz", objeto: "Vidasfera", ataques: ["Garra Umbría", "Carantoña", "Sombra Vil", "Danza Espada"], base: [55,90,80,50,105,96], habilidades: ["Disfraz"], evs: [0,32,0,0,2,32] },
+    { nombre: "Gholdengo", tipos: ["Acero", "Fantasma"], habilidad: "Cuerpo Áureo", objeto: "Gafas Elegidas", ataques: ["Fuerza Lingote", "Bola Sombra", "Truco", "Maquinación"], base: [87,60,95,133,91,84], habilidades: ["Cuerpo Áureo"], evs: [0,0,0,32,2,32] },
+    { nombre: "Incineroar", tipos: ["Fuego", "Siniestro"], habilidad: "Intimidación", objeto: "Baya Zidra", ataques: ["Sorpresa", "Envite Ígneo", "Amago", "Vuelta U"], base: [95,115,90,80,90,60], habilidades: ["Intimidación","Mar Llamas"], evs: [32,2,0,0,32,0] },
+    { nombre: "Amoonguss", tipos: ["Planta", "Veneno"], habilidad: "Regeneración", objeto: "Chaleco Asalto", ataques: ["Espora", "Polvo Ira", "Gigadrenado", "Protección"], base: [114,85,70,85,80,30], habilidades: ["Regeneración","Efecto Espora"], evs: [32,0,32,0,2,0] },
+    { nombre: "Tyranitar", tipos: ["Roca", "Siniestro"], habilidad: "Chorro Arena", objeto: "Restos", ataques: ["Avalancha", "Triturar", "Terremoto", "Danza Dragón"], base: [100,134,110,95,100,61], habilidades: ["Chorro Arena","Nerviosismo"], evs: [32,32,0,0,2,0] },
+    { nombre: "Excadrill", tipos: ["Tierra", "Acero"], habilidad: "Ímpetu Arena", objeto: "Vidasfera", ataques: ["Terremoto", "Cabeza de Hierro", "Avalancha", "Danza Espada"], base: [110,135,60,50,65,88], habilidades: ["Ímpetu Arena","Poder Arena","Rompemoldes"], evs: [0,32,0,0,2,32] },
+    { nombre: "Sylveon", tipos: ["Hada"], habilidad: "Piel Feérica", objeto: "Cinta Elegida", ataques: ["Vozarrón", "Fuerza Lunar", "Deseo", "Protección"], base: [95,65,65,110,130,60], habilidades: ["Piel Feérica","Gran Encanto"], evs: [32,0,0,32,2,0] },
+    { nombre: "Corviknight", tipos: ["Volador", "Acero"], habilidad: "Espejo Espina", objeto: "Restos", ataques: ["Pico Taladro", "Respiro", "Despejar", "Ida y Vuelta"], base: [98,87,105,53,85,67], habilidades: ["Espejo Espina","Presión","Nerviosismo"], evs: [32,0,32,0,2,0] }
 ];
 
 /* Equipos muy jugados (DATOS DE EJEMPLO).
@@ -88,8 +88,11 @@ const EQUIPOS_POPULARES = [
 
 // Nombres cortos de las 6 estadísticas, en el mismo orden que "base" y "evs"
 const NOMBRES_STATS = ["PS", "Ata", "Def", "AtE", "DfE", "Vel"];
-const MAX_EV_STAT = 252;   // máximo por estadística
-const MAX_EV_TOTAL = 510;  // máximo entre todas
+/* EVs como en Pokémon Champions (allí se llaman "Stat Points" o SP):
+   66 puntos para repartir y como máximo 32 en una misma estadística.
+   32 puntos equivalen a los 252 EVs de los juegos principales. */
+const MAX_EV_STAT = 32;   // máximo por estadística
+const MAX_EV_TOTAL = 66;  // máximo entre todas
 
 // Objetos para el autocompletado del campo "Objeto"
 const OBJETOS = ["Banda Focus", "Restos", "Gafas Elegidas", "Cinta Elegida", "Pañuelo Elegido", "Vidasfera",
@@ -315,7 +318,7 @@ function crearFila(hueco, indice) {
             <span class="stat-nombre">${stat}</span>
             <span class="stat-base">${pokemon.base[i]}</span>
             <div class="stat-barra"><div style="width:${Math.min(100, pokemon.base[i] / 180 * 100)}%"></div></div>
-            <input class="stat-ev" type="number" min="0" max="${MAX_EV_STAT}" step="4" value="${hueco.evs[i]}" data-ev="${i}" aria-label="EVs de ${stat}">
+            <input class="stat-ev" type="number" min="0" max="${MAX_EV_STAT}" step="1" value="${hueco.evs[i]}" data-ev="${i}" aria-label="EVs de ${stat}">
         </div>
     `).join("");
 
@@ -385,8 +388,12 @@ function crearFila(hueco, indice) {
 
     fila.querySelectorAll("[data-ev]").forEach(campo => {
         campo.addEventListener("change", () => {
-            // Limitamos el valor entre 0 y 252
-            const valor = Math.max(0, Math.min(MAX_EV_STAT, Number(campo.value) || 0));
+            // Lo que ya está repartido en las OTRAS estadísticas
+            const usadosEnOtras = hueco.evs.reduce((suma, ev) => suma + ev, 0) - hueco.evs[campo.dataset.ev];
+            const quedan = MAX_EV_TOTAL - usadosEnOtras;
+
+            // Limitamos el valor: entre 0, el máximo por estadística (32) y lo que queda hasta 66
+            const valor = Math.max(0, Math.min(MAX_EV_STAT, quedan, Number(campo.value) || 0));
             campo.value = valor;
             hueco.evs[campo.dataset.ev] = valor;
 
