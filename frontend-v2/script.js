@@ -354,9 +354,12 @@ function crearFila(hueco, indice) {
 
         <!-- 4. Estadísticas y EVs -->
         <div class="fila-stats">
-            <div class="stats-cabecera"><span>Stats</span><span>EV</span></div>
+            <!-- El total de EVs va en la cabecera para que la fila ocupe menos alto -->
+            <div class="stats-cabecera">
+                <span>Stats</span>
+                <span class="stats-total ${totalEvs > MAX_EV_TOTAL ? "rojo" : ""}">EV ${totalEvs} / ${MAX_EV_TOTAL}</span>
+            </div>
             ${filasStats}
-            <div class="stats-total ${totalEvs > MAX_EV_TOTAL ? "rojo" : ""}">Total EV: ${totalEvs} / ${MAX_EV_TOTAL}</div>
         </div>
     `;
 
@@ -389,7 +392,7 @@ function crearFila(hueco, indice) {
 
             const total = hueco.evs.reduce((suma, ev) => suma + ev, 0);
             const textoTotal = fila.querySelector(".stats-total");
-            textoTotal.textContent = `Total EV: ${total} / ${MAX_EV_TOTAL}`;
+            textoTotal.textContent = `EV ${total} / ${MAX_EV_TOTAL}`;
             textoTotal.classList.toggle("rojo", total > MAX_EV_TOTAL);
         });
     });

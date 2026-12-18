@@ -601,11 +601,7 @@ button {
     text-align: right;
 }
 
-.stats-total {
-    margin-top: 6px;
-    text-align: right;
-    color: var(--texto-suave);
-}
+.stats-total { color: var(--texto-suave); }
 
 /* Filas más estrechas (la columna mide menos de 760px):
    los movimientos pasan debajo de la información */
@@ -1023,4 +1019,85 @@ button {
         border: 2px dashed var(--borde);
         color: var(--texto-suave);
     }
+}
+
+/* =========================================================
+   8. CREAR EQUIPO A PANTALLA COMPLETA
+   Si la ventana mide 900px de alto o más (y no es un móvil), los 6
+   Pokémon ocupan todo el alto SIN scroll: cada fila mide 1/6 del alto.
+   Con menos de 900px de alto se usa el diseño normal con scroll.
+   ========================================================= */
+@media (min-height: 900px) and (min-width: 801px) {
+    .columna-equipo {
+        overflow: hidden;            /* sin scroll */
+        display: flex;
+        flex-direction: column;
+        padding: 14px 16px;
+    }
+
+    /* 6 filas iguales que se reparten todo el alto disponible */
+    #filasEquipo {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-rows: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    /* Siempre en una sola línea: imagen | info | movimientos | stats */
+    .fila-pokemon {
+        grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 196px;
+        grid-template-areas: "imagen info ataques stats";
+        gap: 12px;
+        padding: 8px 10px;
+        min-height: 0;
+        align-items: stretch;
+    }
+
+    .fila-pokemon.vacia { grid-template-columns: 96px 1fr; }
+
+    /* La imagen ocupa todo el alto de la fila (menos el nombre) */
+    .fila-imagen {
+        height: 100%;
+        min-height: 0;
+        gap: 3px;
+    }
+
+    .imagen-letra {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        aspect-ratio: auto;
+        font-size: 34px;
+    }
+
+    .fila-nombre { font-size: 13px; padding-bottom: 0; }
+
+    /* Info y movimientos más compactos */
+    .fila-info,
+    .fila-ataques {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 3px;
+        min-height: 0;
+    }
+
+    .etiqueta { font-size: 11px; gap: 1px; }
+    .campo { padding: 3px 7px; font-size: 12px; }
+    .objeto-icono { width: 24px; height: 24px; font-size: 12px; }
+    .barra-tipos span { padding: 2px 4px; }
+
+    /* Stats en líneas más bajas */
+    .fila-stats {
+        padding: 5px 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        font-size: 11px;
+    }
+
+    .stats-cabecera { margin-bottom: 0; }
+    .stat-fila { margin-top: 0; grid-template-columns: 26px 24px 1fr 48px; gap: 5px; }
+    .stat-ev { padding: 0 2px; font-size: 11px; }
 }
