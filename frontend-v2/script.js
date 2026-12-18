@@ -63,8 +63,8 @@ const TABLA_TIPOS = {
 const POKEMON = [
     { nombre: "Dragapult", tipos: ["Dragón", "Fantasma"], habilidad: "Cuerpo Maldito", objeto: "Banda Focus", ataques: ["Dragodardos", "Bola Sombra", "Rayo", "Ida y Vuelta"], base: [88,120,75,100,75,142], habilidades: ["Cuerpo Maldito","Allanamiento","Cuerpo Puro"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
     { nombre: "Kingambit", tipos: ["Siniestro", "Acero"], habilidad: "General Supremo", objeto: "Restos", ataques: ["Golpe Bajo", "Cabeza de Hierro", "Danza Espada", "Tajo Umbrío"], base: [100,135,120,60,85,50], habilidades: ["General Supremo","Competitivo","Presión"], evs: [32,32,0,0,2,0], naturaleza: "Firme" },
-    { nombre: "Volcarona", tipos: ["Bicho", "Fuego"], habilidad: "Cuerpo Llama", objeto: "Gafas Elegidas", ataques: ["Danza Aleteo", "Llamarada", "Zumbido", "Gigadrenado"], base: [85,60,65,135,105,100], habilidades: ["Cuerpo Llama","Llama"], evs: [0,0,0,32,2,32], naturaleza: "Miedosa" },
-    { nombre: "Pelipper", tipos: ["Agua", "Volador"], habilidad: "Llovizna", objeto: "Roca Lluvia", ataques: ["Escaldar", "Vendaval", "Ida y Vuelta", "Respiro"], base: [60,50,100,95,70,65], habilidades: ["Llovizna","Vista Lince","Agua Llovida"], evs: [32,0,32,0,2,0], naturaleza: "Osada" },
+    { nombre: "Volcarona", tipos: ["Bicho", "Fuego"], habilidad: "Cuerpo Llama", objeto: "Gafas Elegidas", ataques: ["Danza Aleteo", "Llamarada", "Zumbido", "Gigadrenado"], base: [85,60,65,135,105,100], habilidades: ["Cuerpo Llama","Enjambre"], evs: [0,0,0,32,2,32], naturaleza: "Miedosa" },
+    { nombre: "Pelipper", tipos: ["Agua", "Volador"], habilidad: "Llovizna", objeto: "Roca Lluvia", ataques: ["Escaldar", "Vendaval", "Ida y Vuelta", "Respiro"], base: [60,50,100,95,70,65], habilidades: ["Llovizna","Vista Lince","Cura Lluvia"], evs: [32,0,32,0,2,0], naturaleza: "Osada" },
     { nombre: "Garchomp", tipos: ["Dragón", "Tierra"], habilidad: "Piel Tosca", objeto: "Pañuelo Elegido", ataques: ["Terremoto", "Enfado", "Roca Afilada", "Danza Espada"], base: [108,130,95,80,85,102], habilidades: ["Piel Tosca","Velo Arena"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
     { nombre: "Dragonite", tipos: ["Dragón", "Volador"], habilidad: "Compensación", objeto: "Cinta Elegida", ataques: ["Velocidad Extrema", "Enfado", "Terremoto", "Puño Fuego"], base: [91,134,95,100,100,80], habilidades: ["Compensación","Foco Interno"], evs: [32,32,0,0,2,0], naturaleza: "Firme" },
     { nombre: "Mimikyu", tipos: ["Fantasma", "Hada"], habilidad: "Disfraz", objeto: "Vidasfera", ataques: ["Garra Umbría", "Carantoña", "Sombra Vil", "Danza Espada"], base: [55,90,80,50,105,96], habilidades: ["Disfraz"], evs: [0,32,0,0,2,32], naturaleza: "Alegre" },
@@ -123,9 +123,55 @@ function calcularStat(base, ev, indice, naturaleza) {
     return Math.floor((base + ev + 20) * multiplicador);
 }
 
-// Objetos para el autocompletado del campo "Objeto"
-const OBJETOS = ["Banda Focus", "Restos", "Gafas Elegidas", "Cinta Elegida", "Pañuelo Elegido", "Vidasfera",
-    "Chaleco Asalto", "Baya Zidra", "Roca Lluvia", "Casco Dentado", "Botas Gruesas", "Hierba Blanca"];
+// Objetos que se pueden equipar, con lo que hace cada uno
+const DESCRIPCION_OBJETOS = {
+    "Banda Focus":     "Con los PS al máximo, aguanta con 1 PS un golpe que lo debilitaría. Un solo uso.",
+    "Restos":          "Recupera 1/16 de sus PS al final de cada turno.",
+    "Gafas Elegidas":  "Sube el At. Esp. x1,5, pero solo puede usar el primer movimiento que elija.",
+    "Cinta Elegida":   "Sube el Ataque x1,5, pero solo puede usar el primer movimiento que elija.",
+    "Pañuelo Elegido": "Sube la Velocidad x1,5, pero solo puede usar el primer movimiento que elija.",
+    "Vidasfera":       "Sus ataques hacen x1,3 de daño, pero pierde 1/10 de sus PS al atacar.",
+    "Chaleco Asalto":  "Sube la Def. Esp. x1,5, pero solo puede usar movimientos de ataque.",
+    "Baya Zidra":      "Recupera 1/4 de sus PS cuando bajan de la mitad. Un solo uso.",
+    "Roca Lluvia":     "La lluvia que provoque dura 8 turnos en vez de 5.",
+    "Casco Dentado":   "Quien le golpee con un ataque de contacto pierde 1/6 de sus PS.",
+    "Botas Gruesas":   "No le afectan las trampas del campo, como Trampa Rocas.",
+    "Hierba Blanca":   "Anula una vez las bajadas de sus estadísticas. Un solo uso."
+};
+const OBJETOS = Object.keys(DESCRIPCION_OBJETOS);
+
+// Qué hace cada habilidad
+const DESCRIPCION_HABILIDADES = {
+    "Cuerpo Maldito":  "30% de anular el movimiento con el que le golpeen.",
+    "Allanamiento":    "Sus ataques atraviesan barreras y sustitutos del rival.",
+    "Cuerpo Puro":     "Los rivales no pueden bajarle las estadísticas.",
+    "General Supremo": "Sube su Ataque y At. Esp. un 10% por cada aliado debilitado.",
+    "Competitivo":     "Si le bajan una estadística, sube mucho su Ataque.",
+    "Presión":         "Los movimientos del rival gastan un PP más.",
+    "Cuerpo Llama":    "30% de quemar al rival que le toque.",
+    "Enjambre":        "Con pocos PS, potencia sus movimientos de tipo Bicho.",
+    "Llovizna":        "Hace que llueva al entrar en combate.",
+    "Vista Lince":     "No le pueden bajar la precisión.",
+    "Cura Lluvia":     "Recupera PS en cada turno mientras llueve.",
+    "Piel Tosca":      "Quien le golpee con contacto pierde 1/8 de sus PS.",
+    "Velo Arena":      "Sube su evasión durante una tormenta de arena.",
+    "Compensación":    "Recibe la mitad de daño si tiene los PS al máximo.",
+    "Foco Interno":    "No retrocede y no le afecta Intimidación.",
+    "Disfraz":         "Su disfraz absorbe el primer golpe que recibe.",
+    "Cuerpo Áureo":    "No le afectan los movimientos de estado de otros Pokémon.",
+    "Intimidación":    "Baja el Ataque de los rivales al entrar en combate.",
+    "Mar Llamas":      "Con pocos PS, potencia sus movimientos de tipo Fuego.",
+    "Regeneración":    "Recupera 1/3 de sus PS al salir del combate.",
+    "Efecto Espora":   "30% de envenenar, paralizar o dormir al rival que le toque.",
+    "Chorro Arena":    "Provoca una tormenta de arena al entrar en combate.",
+    "Nerviosismo":     "Los rivales no pueden comer bayas.",
+    "Ímpetu Arena":    "Duplica su Velocidad durante una tormenta de arena.",
+    "Poder Arena":     "Potencia sus ataques de Roca, Tierra y Acero en tormenta de arena.",
+    "Rompemoldes":     "Sus movimientos ignoran las habilidades del rival.",
+    "Piel Feérica":    "Sus movimientos de tipo Normal pasan a ser de tipo Hada y más fuertes.",
+    "Gran Encanto":    "30% de enamorar al rival que le toque.",
+    "Espejo Espina":   "Devuelve al rival las bajadas de estadísticas que le intente hacer."
+};
 
 // Ataques que casi todos pueden aprender (se añaden al autocompletado)
 const ATAQUES_COMUNES = ["Protección", "Sustituto", "Descanso", "Tóxico"];
@@ -587,12 +633,12 @@ function volverAPokemon() {
 function opcionesDe(tipo, hueco, pokemon) {
     if (tipo === "habilidad") {
         return pokemon.habilidades.map(h => ({
-            valor: h, texto: h, recomendada: h === pokemon.habilidad
+            valor: h, texto: h, descripcion: DESCRIPCION_HABILIDADES[h] || "", recomendada: h === pokemon.habilidad
         }));
     }
     if (tipo === "objeto") {
         return OBJETOS.map(o => ({
-            valor: o, texto: o, icono: o[0], recomendada: o === pokemon.objeto
+            valor: o, texto: o, icono: o[0], descripcion: DESCRIPCION_OBJETOS[o], recomendada: o === pokemon.objeto
         }));
     }
     if (tipo === "naturaleza") {
@@ -649,7 +695,7 @@ function pintarPanel() {
     const texto = buscadorOpciones.value.toLowerCase();
 
     const opciones = opcionesDe(seleccion.tipo, hueco, pokemon)
-        .filter(op => op.texto.toLowerCase().includes(texto))
+        .filter(op => (op.texto + " " + (op.descripcion || "")).toLowerCase().includes(texto))
         // Primero las recomendadas
         .sort((a, b) => Number(b.recomendada) - Number(a.recomendada));
 
@@ -658,6 +704,24 @@ function pintarPanel() {
         listaOpciones.className = "lista-movimientos";
         listaOpciones.innerHTML = opciones.map(op => filaMovimiento(op, op.valor === actual)).join("")
             || `<p class="texto-suave">No hay resultados.</p>`;
+        listaOpciones.querySelectorAll(".opcion").forEach(boton => {
+            boton.addEventListener("click", () => aplicarOpcion(boton.dataset.valor));
+        });
+        return;
+    }
+
+    // Objetos y habilidades: filas con icono, nombre y descripción
+    if (seleccion.tipo === "objeto" || seleccion.tipo === "habilidad") {
+        listaOpciones.className = "lista-descripciones";
+        listaOpciones.innerHTML = opciones.map(op => `
+            <button class="opcion fila-descripcion ${op.valor === actual ? "actual" : ""}" type="button" data-valor="${op.valor}">
+                ${op.icono
+                    ? `<span class="objeto-icono grande">${op.icono}</span>`
+                    : `<span class="habilidad-icono">✦</span>`}
+                <span class="desc-nombre">${op.texto}${op.recomendada ? ` <span class="opcion-estrella" title="Más usada">★</span>` : ""}</span>
+                <span class="desc-texto">${op.descripcion}</span>
+            </button>
+        `).join("") || `<p class="texto-suave">No hay resultados.</p>`;
         listaOpciones.querySelectorAll(".opcion").forEach(boton => {
             boton.addEventListener("click", () => aplicarOpcion(boton.dataset.valor));
         });

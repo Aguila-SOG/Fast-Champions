@@ -923,6 +923,66 @@ button {
 .opcion-detalle { font-size: 12px; font-weight: 700; color: var(--texto-suave); }
 .opcion-estrella { color: var(--amarillo); font-size: 16px; }
 
+/* ---------- Lista de objetos y habilidades ----------
+   Cada fila: icono | nombre | descripción. En paneles estrechos la
+   descripción pasa debajo del nombre. */
+.lista-descripciones {
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.opcion.fila-descripcion {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    grid-template-areas:
+        "icono nombre"
+        "icono texto";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    border: none;
+    border-bottom: 1px solid var(--borde);
+    border-radius: 0;
+    padding: 10px 12px;
+}
+
+.opcion.fila-descripcion:nth-child(even) { background: var(--superficie-2); }
+.opcion.fila-descripcion:hover { background: var(--azul-suave); }
+.opcion.fila-descripcion.actual { background: var(--amarillo-suave); box-shadow: inset 4px 0 0 var(--amarillo); }
+
+.fila-descripcion .objeto-icono,
+.habilidad-icono { grid-area: icono; justify-self: center; }
+
+.objeto-icono.grande { width: 30px; height: 30px; font-size: 14px; border-radius: 50%; }
+
+.habilidad-icono {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #F03E3E;
+    color: #fff;
+    font-size: 14px;
+}
+
+.desc-nombre { grid-area: nombre; font-weight: 700; }
+.desc-texto { grid-area: texto; font-size: 12px; font-weight: 500; color: var(--texto-suave); }
+
+@container (min-width: 620px) {
+    .opcion.fila-descripcion {
+        grid-template-columns: 34px 160px minmax(0, 1fr);
+        grid-template-areas: "icono nombre texto";
+    }
+
+    .desc-texto { font-size: 13px; color: var(--texto); }
+}
+
 /* ---------- Lista de movimientos ----------
    Cada movimiento es una fila: arriba los datos y debajo la descripción.
    En pantallas anchas la descripción va a la derecha en la misma línea. */
